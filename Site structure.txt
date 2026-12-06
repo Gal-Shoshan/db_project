@@ -1,0 +1,55 @@
+screens:
+
+Expected import:
+Product name
+Amount that still need to order (can be negative - show that it's extra)
+Amount ordered
+Amount received
+Order button per product (default max, option to enter a different number)
+
+sort option by most amount needed
+filter by last year needed more than average
+
+********************************
+
+Possible export:
+Product name
+Amount that you can give
+Offer button per product
+
+sort option by most amount available
+filter by last year had more than average
+
+**********************************
+
+Order page (two parts):
+Import: you want to import and others are offering
+Export: you want to give and they have requested
+
+Both have:
+Country name
+Product name
+Amount
+Fulfill button (default max possible, slider to choose between 1 and max possible)
+
+sort option by most offered/requested - most effective currently if you want the biggest possible trades
+
+filter option 1 - only less/equal than what you can take/give to close their whole order
+
+filter option 2 - only more/equal than what you can take/give to close your own need with one deal
+
+filter option 3 - only countries you already had deals with (comes from Trade history table)
+***********************************
+
+
+
+
+
+
+Add Trade history table:
+Buyer area code
+Seller area code
+Product code
+Amount
+
+
