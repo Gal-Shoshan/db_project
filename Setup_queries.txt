@@ -1,0 +1,160 @@
+CREATE SCHEMA `DBWorkshop`;
+
+CREATE TABLE `DBWorkshop`.`Countries` (
+  `CountryID` INT NOT NULL,
+  `CountryName` VARCHAR(60) NOT NULL,
+  PRIMARY KEY (`CountryID`)
+);
+
+CREATE TABLE `DBWorkshop`.`Population` (
+  `CountryID` INT NOT NULL,
+  `Year` YEAR(4) NOT NULL,
+  `Population (thousands)` FLOAT NOT NULL,
+  PRIMARY KEY (`CountryID`, `Year`),
+  
+  CONSTRAINT `fk_Population_1`
+    FOREIGN KEY (`CountryID`)
+    REFERENCES `DBWorkshop`.`Countries` (`CountryID`)
+    ON DELETE RESTRICT
+    ON UPDATE RESTRICT
+);
+
+CREATE TABLE `DBWorkshop`.`DailyCaloriesPerCapita` (
+  `CountryID` INT NOT NULL,
+  `Year` YEAR(4) NOT NULL,
+  `kcal/capita` FLOAT NOT NULL,
+  PRIMARY KEY (`CountryID`, `Year`),
+  
+  CONSTRAINT `fk_Food_1`
+    FOREIGN KEY (`CountryID`)
+    REFERENCES `DBWorkshop`.`Countries` (`CountryID`)
+    ON DELETE RESTRICT
+    ON UPDATE RESTRICT
+);
+
+CREATE TABLE `DBWorkshop`.`Products` (
+  `ProductID` INT NOT NULL,
+  `ProductName` VARCHAR(250) NOT NULL,
+  PRIMARY KEY (`ProductID`)
+);
+
+CREATE TABLE `DBWorkshop`.`FoodWaste` (
+  `CountryID` INT NOT NULL,
+  `Year` YEAR(4) NOT NULL,
+  `Amount` FLOAT NOT NULL,
+  PRIMARY KEY (`CountryID`, `Year`),
+  INDEX `Secondary` (`Year` ASC) VISIBLE,
+  
+  CONSTRAINT `fk_FoodWaste_1`
+    FOREIGN KEY (`CountryID`)
+    REFERENCES `DBWorkshop`.`Countries` (`CountryID`)
+    ON DELETE RESTRICT
+    ON UPDATE RESTRICT
+);
+
+CREATE TABLE `DBWorkshop`.`Imports` (
+  `CountryID` INT NOT NULL,
+  `ProductID` INT NOT NULL,
+  `Year` YEAR(4) NOT NULL,
+  `Amount (tonnes)` FLOAT NOT NULL,
+  PRIMARY KEY (`CountryID`, `ProductID`, `Year`),
+  INDEX `fk_Imports_2_idx` (`ProductID` ASC) VISIBLE,
+  INDEX `index3` (`Year` ASC) VISIBLE,
+  
+  CONSTRAINT `fk_Imports_1`
+    FOREIGN KEY (`CountryID`)
+    REFERENCES `DBWorkshop`.`Countries` (`CountryID`)
+    ON DELETE RESTRICT
+    ON UPDATE RESTRICT,
+    
+  CONSTRAINT `fk_Imports_2`
+    FOREIGN KEY (`ProductID`)
+    REFERENCES `DBWorkshop`.`Products` (`ProductID`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION
+);
+
+CREATE TABLE `DBWorkshop`.`Production` (
+  `CountryID` INT NOT NULL,
+  `ProductID` INT NOT NULL,
+  `Year` YEAR(4) NOT NULL,
+  `Produced (tonnes)` FLOAT NOT NULL,
+  PRIMARY KEY (`CountryID`, `ProductID`, `Year`),
+  INDEX `fk_Production_2_idx` (`ProductID` ASC) VISIBLE,
+  
+  CONSTRAINT `fk_Production_1`
+    FOREIGN KEY (`CountryID`)
+    REFERENCES `DBWorkshop`.`Countries` (`CountryID`)
+    ON DELETE RESTRICT
+    ON UPDATE RESTRICT,
+    
+  CONSTRAINT `fk_Production_2`
+    FOREIGN KEY (`ProductID`)
+    REFERENCES `DBWorkshop`.`Products` (`ProductID`)
+    ON DELETE RESTRICT
+    ON UPDATE RESTRICT
+);
+
+CREATE TABLE `DBWorkshop`.`TradeOffer` (
+  `TradeOfferID` INT NOT NULL,
+  `ImporterId` INT NULL,
+  `ExporterID` INT NULL,
+  `ProductId` INT NOT NULL,
+  `Amount` INT NOT NULL,
+  PRIMARY KEY (`TradeOfferID`),
+  INDEX `fk_TradeOffer_1_idx` (`ImporterId` ASC) VISIBLE,
+  INDEX `fk_TradeOffer_2_idx` (`ExporterID` ASC) VISIBLE,
+  INDEX `fk_TradeOffer_3_idx` (`ProductId` ASC) VISIBLE,
+  INDEX `index5` (`Amount` ASC) VISIBLE,
+  
+  CONSTRAINT `fk_TradeOffer_1`
+    FOREIGN KEY (`ImporterId`)
+    REFERENCES `DBWorkshop`.`Countries` (`CountryID`)
+    ON DELETE RESTRICT
+    ON UPDATE RESTRICT,
+    
+  CONSTRAINT `fk_TradeOffer_2`
+    FOREIGN KEY (`ExporterID`)
+    REFERENCES `DBWorkshop`.`Countries` (`CountryID`)
+    ON DELETE RESTRICT
+    ON UPDATE RESTRICT,
+    
+  CONSTRAINT `fk_TradeOffer_3`
+    FOREIGN KEY (`ProductId`)
+    REFERENCES `DBWorkshop`.`Products` (`ProductID`)
+    ON DELETE RESTRICT
+    ON UPDATE RESTRICT
+);
+
+CREATE TABLE `DBWorkshop`.`TradeHistory` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `ImporterID` INT NOT NULL,
+  `ExporterID` INT NOT NULL,
+  `ProductID` INT NOT NULL,
+  `Amount` INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+
+  UNIQUE INDEX `UniqueTrade` (`ImporterID`, `ExporterID`, `ProductID`),
+
+  INDEX `fk_TradeHistory_1_idx` (`ImporterID` ASC) VISIBLE,
+  INDEX `fk_TradeHistory_2_idx` (`ExporterID` ASC) VISIBLE,
+  INDEX `fk_TradeHistory_3_idx` (`ProductID` ASC) VISIBLE,
+
+  CONSTRAINT `fk_TradeHistory_1`
+    FOREIGN KEY (`ImporterID`)
+    REFERENCES `DBWorkshop`.`Countries` (`CountryID`)
+    ON DELETE RESTRICT
+    ON UPDATE RESTRICT,
+
+  CONSTRAINT `fk_TradeHistory_2`
+    FOREIGN KEY (`ExporterID`)
+    REFERENCES `DBWorkshop`.`Countries` (`CountryID`)
+    ON DELETE RESTRICT
+    ON UPDATE RESTRICT,
+
+  CONSTRAINT `fk_TradeHistory_3`
+    FOREIGN KEY (`ProductID`)
+    REFERENCES `DBWorkshop`.`Products` (`ProductID`)
+    ON DELETE RESTRICT
+    ON UPDATE RESTRICT
+);
