@@ -13,7 +13,6 @@ import { CartContext } from "./CartContext.js";
  * @property {number} itemCount - Number of units in the cart.
  * @property {number} total - Total price of the cart in dollars.
  * @property {import("@/features/orders/orderSelectors.js").Order[] | null} placedOrders - Orders made by the last Order, until a product is added again.
- * @property {function(import("@/features/catalog/sampleProducts.js").Product): void} addProduct - Adds one unit of a product.
  * @property {function(ReadonlyArray<import("@/features/orders/orderItems.js").OrderItem>): import("./cartLines.js").ReorderResult} addOrderItems - Adds an earlier order's items, and says what was added.
  * @property {function(string): void} increaseQuantity - Adds one unit of the product with the given code.
  * @property {function(string): void} decreaseQuantity - Takes away one unit of the product with the given code, down to 1.

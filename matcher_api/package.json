@@ -1,0 +1,26 @@
+{
+  "name": "db-project-matcher-api",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Express server that matches import orders with export offers of the same product and proposes deals for both sides to approve.",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": "^22.22.0 || ^24.0.0 || >=26.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "lint": "eslint .",
+    "test": "node --test",
+    "test:watch": "node --test --watch"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
+  }
+}

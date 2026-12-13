@@ -3,3 +3,7 @@ services:
     build: ./frontend
     ports:
       - "8080:80"
+  matcher_api:
+    build: ./matcher_api
+    ports:
+      - "3000:3000"

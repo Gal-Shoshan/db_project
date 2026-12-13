@@ -3,8 +3,8 @@
  *
  * Each order is stored once, with its buyer and its seller, the way a server
  * would keep it. The pages show parts of this list: the user's Pending Orders
- * and Purchases in the Buy mode, and the orders waiting for the user's
- * approval in the Sell mode. The list starts as the sample orders, lives in
+ * and Purchases in the Import mode, and the orders waiting for the user's
+ * approval in the Export mode. The list starts as the sample orders, lives in
  * memory and starts over at the next sign-in; no server is told about changes.
  */
 

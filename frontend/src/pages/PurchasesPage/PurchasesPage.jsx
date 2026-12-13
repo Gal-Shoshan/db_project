@@ -1,5 +1,5 @@
 /**
- * @file Purchases page of the Buy mode: the user's orders that sellers approved, with filters, sorting, details and adding a purchase to the cart again.
+ * @file Purchases page of the Import mode: the user's orders that sellers approved, with filters, sorting, details and adding a purchase to the cart again.
  */
 
 import { useState } from "react";

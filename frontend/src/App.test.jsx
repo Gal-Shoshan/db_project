@@ -27,10 +27,18 @@ describe("App routing", () => {
     expect(document.title).toBe("Sign in | DB Project");
   });
 
+  it("shows no sign-in or sign-up buttons in the home page itself, only in the top bar", () => {
+    renderApp(ROUTES.home);
+    const main = screen.getByRole("main");
+
+    expect(within(main).queryByRole("link")).not.toBeInTheDocument();
+    expect(within(main).queryByRole("button")).not.toBeInTheDocument();
+  });
+
   it("moves from home to sign up, then to sign in, then back to sign up", async () => {
     const { user } = renderApp(ROUTES.home);
 
-    await user.click(screen.getByRole("link", { name: "Create an account" }));
+    await user.click(within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Sign up" }));
     expect(pageHeading()).toHaveTextContent("Create an account");
 
     await user.click(within(screen.getByText(/already have an account/i)).getByRole("link", { name: "Sign in" }));

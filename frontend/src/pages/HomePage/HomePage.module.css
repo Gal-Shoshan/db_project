@@ -15,11 +15,3 @@
   font-size: 1.125rem;
   color: var(--color-text-muted);
 }
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3);
-  margin-top: var(--space-6);
-}

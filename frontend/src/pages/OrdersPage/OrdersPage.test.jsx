@@ -1,5 +1,5 @@
 /**
- * @file Tests for the Sell mode Orders page: layout, the table of orders to approve, sorting, the buyer filter, and Close, Approve and Unapprove.
+ * @file Tests for the Export mode Orders page: layout, the table of orders to approve, sorting, the buyer filter, and Close, Approve and Unapprove.
  */
 
 import { screen, within } from "@testing-library/react";
@@ -20,7 +20,7 @@ const NEWEST_ORDER = NEWEST_FIRST[0];
 const DETAILS_BUTTON_NAME = /, view details of order (ORD-\d+)$/;
 
 /**
- * Signs in through the form, which opens the Sell mode's Orders page.
+ * Signs in through the form, which opens the Export mode's Orders page.
  *
  * @returns {Promise<{user: import("@testing-library/user-event").UserEvent}>} The user-event session.
  */
@@ -69,7 +69,7 @@ async function openNewestOrderDetails(user) {
   return screen.getByRole("dialog", { name: "Order details" });
 }
 
-describe("OrdersPage (Sell mode)", () => {
+describe("OrdersPage (Export mode)", () => {
   it("opens after signing in and shows Filters and Sort by above the orders table", async () => {
     await openSellOrders();
 
@@ -163,8 +163,8 @@ describe("OrdersPage (Sell mode)", () => {
     await user.click(within(details).getByRole("button", { name: "Approve" }));
 
     const personalAreaBar = screen.getByRole("navigation", { name: "Personal area" });
-    await user.click(within(personalAreaBar).getByRole("radio", { name: "Buy" }));
-    await user.click(within(personalAreaBar).getByRole("radio", { name: "Sell" }));
+    await user.click(within(personalAreaBar).getByRole("radio", { name: "Import" }));
+    await user.click(within(personalAreaBar).getByRole("radio", { name: "Export" }));
 
     expect(shownOrderIds()).not.toContain(NEWEST_ORDER.id);
   });

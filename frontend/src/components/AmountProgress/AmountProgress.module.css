@@ -1,0 +1,54 @@
+.progress {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.track {
+  width: 64px;
+  height: 6px;
+  overflow: hidden;
+  background: var(--color-chart-grid);
+  border-radius: 3px;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 3px;
+}
+
+.complete {
+  background: var(--color-delta-up);
+}
+
+.percent,
+.missing {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.percent {
+  min-width: 4ch;
+  text-align: right;
+}
+
+.missing {
+  min-width: 8ch;
+  padding-left: var(--space-2);
+  text-align: right;
+  border-left: 1px solid var(--color-border);
+}

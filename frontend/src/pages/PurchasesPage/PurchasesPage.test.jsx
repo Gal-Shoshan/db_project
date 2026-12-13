@@ -33,14 +33,14 @@ const IN_STOCK_PURCHASE = SAMPLE_PURCHASES.find(isFullyInStock);
 const PARTLY_UNAVAILABLE_PURCHASE = SAMPLE_PURCHASES.find((purchase) => !isFullyInStock(purchase));
 
 /**
- * Returns the left sidebar of the Buy mode.
+ * Returns the left sidebar of the Import mode.
  *
- * @returns {HTMLElement} The navigation region with the Buy options.
+ * @returns {HTMLElement} The navigation region with the Import options.
  */
-const buySidebar = () => screen.getByRole("navigation", { name: "Buy options" });
+const buySidebar = () => screen.getByRole("navigation", { name: "Import options" });
 
 /**
- * Signs in through the form, picks the Buy mode and opens its Purchases option.
+ * Signs in through the form, picks the Import mode and opens its Purchases option.
  *
  * @returns {Promise<{user: import("@testing-library/user-event").UserEvent}>} The user-event session.
  */
@@ -48,7 +48,7 @@ async function openPurchases() {
   const { user } = renderApp(ROUTES.signIn);
   await signInThroughForm(user);
   const personalAreaBar = screen.getByRole("navigation", { name: "Personal area" });
-  await user.click(within(personalAreaBar).getByRole("radio", { name: "Buy" }));
+  await user.click(within(personalAreaBar).getByRole("radio", { name: "Import" }));
   await user.click(within(buySidebar()).getByRole("link", { name: "Purchases" }));
   return { user };
 }
@@ -87,7 +87,7 @@ const rowOf = (orderId) =>
 const cartToggle = () => within(screen.getByRole("complementary", { name: "Cart" })).getByRole("button", { name: /^Cart,/ });
 
 describe("PurchasesPage", () => {
-  it("is the third Buy option and shows Filters and Sort by above the purchases table", async () => {
+  it("is the third Import option and shows Filters and Sort by above the purchases table", async () => {
     await openPurchases();
 
     expect(within(buySidebar()).getByRole("link", { name: "Purchases" })).toHaveAttribute("aria-current", "page");

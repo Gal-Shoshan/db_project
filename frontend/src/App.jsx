@@ -6,22 +6,22 @@ import { Navigate, Route, Routes } from "react-router";
 import AuthProvider from "@/auth/AuthProvider.jsx";
 import RequireAuth from "@/auth/RequireAuth.jsx";
 import CartProvider from "@/features/cart/CartProvider.jsx";
+import ExpectedImportsProvider from "@/features/expected-imports/ExpectedImportsProvider.jsx";
+import ExportAvailabilityProvider from "@/features/export-availability/ExportAvailabilityProvider.jsx";
 import OrdersProvider from "@/features/orders/OrdersProvider.jsx";
-import ShopProductsProvider from "@/features/shop/ShopProductsProvider.jsx";
 import BuyModeLayout from "@/layouts/BuyModeLayout/BuyModeLayout.jsx";
 import ModeLayout from "@/layouts/ModeLayout/ModeLayout.jsx";
 import { DEFAULT_MODE } from "@/layouts/PersonalAreaLayout/modes.js";
 import PersonalAreaLayout from "@/layouts/PersonalAreaLayout/PersonalAreaLayout.jsx";
 import PublicLayout from "@/layouts/PublicLayout/PublicLayout.jsx";
+import ExpectedImportPage from "@/pages/ExpectedImportPage/ExpectedImportPage.jsx";
+import ExportAvailabilityPage from "@/pages/ExportAvailabilityPage/ExportAvailabilityPage.jsx";
 import HomePage from "@/pages/HomePage/HomePage.jsx";
 import NotFoundPage from "@/pages/NotFoundPage/NotFoundPage.jsx";
 import OrdersPage from "@/pages/OrdersPage/OrdersPage.jsx";
 import PendingOrdersPage from "@/pages/PendingOrdersPage/PendingOrdersPage.jsx";
-import ProductsPage from "@/pages/ProductsPage/ProductsPage.jsx";
 import PurchasesPage from "@/pages/PurchasesPage/PurchasesPage.jsx";
 import ProfilePage from "@/pages/ProfilePage/ProfilePage.jsx";
-import ReportsPage from "@/pages/ReportsPage/ReportsPage.jsx";
-import ShoppingPage from "@/pages/ShoppingPage/ShoppingPage.jsx";
 import SignInPage from "@/pages/SignInPage/SignInPage.jsx";
 import SignUpPage from "@/pages/SignUpPage/SignUpPage.jsx";
 import { ROUTES } from "@/routes/paths.js";
@@ -31,9 +31,9 @@ import { ROUTES } from "@/routes/paths.js";
  *
  * Public pages use the public layout. The personal area sits under
  * RequireAuth, so only a user who signed in through the sign-in form can open
- * it, and it keeps the shared order list, the user's shop products and cart while it is open. Inside
- * it, each mode has its own layout, and the Sell and Buy modes show their
- * options in a sidebar; the Buy mode also shows the cart window. The router
+ * it, and it keeps the shared order list, the products the user can export,
+ * expected imports and cart while it is open. Inside it, each mode has its own layout, and the Export and Import modes show their
+ * options in a sidebar; the Import mode also shows the cart window. The router
  * itself is provided by the caller: BrowserRouter in the browser, MemoryRouter
  * in tests.
  *
@@ -54,26 +54,25 @@ export default function App() {
             path={ROUTES.personalArea}
             element={
               <OrdersProvider>
-                <ShopProductsProvider>
-                  <CartProvider>
-                    <PersonalAreaLayout />
-                  </CartProvider>
-                </ShopProductsProvider>
+                <ExportAvailabilityProvider>
+                  <ExpectedImportsProvider>
+                    <CartProvider>
+                      <PersonalAreaLayout />
+                    </CartProvider>
+                  </ExpectedImportsProvider>
+                </ExportAvailabilityProvider>
               </OrdersProvider>
             }
           >
             <Route index element={<Navigate to={DEFAULT_MODE.path} replace />} />
             <Route path={ROUTES.sell} element={<ModeLayout modeValue="sell" />}>
               <Route path={ROUTES.sellOrders} element={<OrdersPage />} />
-              <Route path={ROUTES.sellProducts} element={<ProductsPage />} />
+              <Route path={ROUTES.sellExportAvailability} element={<ExportAvailabilityPage />} />
             </Route>
             <Route path={ROUTES.buy} element={<BuyModeLayout />}>
-              <Route path={ROUTES.buyShopping} element={<ShoppingPage />} />
+              <Route path={ROUTES.buyExpectedImport} element={<ExpectedImportPage />} />
               <Route path={ROUTES.buyPendingOrders} element={<PendingOrdersPage />} />
               <Route path={ROUTES.buyPurchases} element={<PurchasesPage />} />
-            </Route>
-            <Route path={ROUTES.reports} element={<ModeLayout modeValue="reports" />}>
-              <Route index element={<ReportsPage />} />
             </Route>
             <Route path={ROUTES.profile} element={<ProfilePage />} />
           </Route>

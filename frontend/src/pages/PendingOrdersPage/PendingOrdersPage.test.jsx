@@ -20,14 +20,14 @@ const NEWEST_ORDER = NEWEST_FIRST[0];
 const CANCEL_BUTTON_NAME = /^Cancel order ORD-/;
 
 /**
- * Returns the left sidebar of the Buy mode.
+ * Returns the left sidebar of the Import mode.
  *
- * @returns {HTMLElement} The navigation region with the Buy options.
+ * @returns {HTMLElement} The navigation region with the Import options.
  */
-const buySidebar = () => screen.getByRole("navigation", { name: "Buy options" });
+const buySidebar = () => screen.getByRole("navigation", { name: "Import options" });
 
 /**
- * Signs in through the form, picks the Buy mode and opens its Pending Orders option.
+ * Signs in through the form, picks the Import mode and opens its Pending Orders option.
  *
  * @returns {Promise<{user: import("@testing-library/user-event").UserEvent}>} The user-event session.
  */
@@ -35,7 +35,7 @@ async function openPendingOrders() {
   const { user } = renderApp(ROUTES.signIn);
   await signInThroughForm(user);
   const personalAreaBar = screen.getByRole("navigation", { name: "Personal area" });
-  await user.click(within(personalAreaBar).getByRole("radio", { name: "Buy" }));
+  await user.click(within(personalAreaBar).getByRole("radio", { name: "Import" }));
   await user.click(within(buySidebar()).getByRole("link", { name: "Pending Orders" }));
   return { user };
 }
@@ -93,11 +93,11 @@ function expectInDocumentOrder(...elements) {
 }
 
 describe("PendingOrdersPage", () => {
-  it("is a Buy option and shows Filters and Sort by above the orders table", async () => {
+  it("is a Import option and shows Filters and Sort by above the orders table", async () => {
     await openPendingOrders();
 
     expect(within(buySidebar()).getAllByRole("link").map((link) => link.textContent)).toEqual([
-      "Shopping",
+      "Expected Import",
       "Pending Orders",
       "Purchases",
     ]);
@@ -224,7 +224,7 @@ describe("PendingOrdersPage", () => {
     await user.click(within(rowOf(NEWEST_ORDER.id)).getByRole("button", { name: CANCEL_BUTTON_NAME }));
     await user.click(screen.getByRole("button", { name: "Cancel order" }));
 
-    await user.click(within(buySidebar()).getByRole("link", { name: "Shopping" }));
+    await user.click(within(buySidebar()).getByRole("link", { name: "Expected Import" }));
     await user.click(within(buySidebar()).getByRole("link", { name: "Pending Orders" }));
 
     expect(orderRows()).toHaveLength(ORDER_COUNT - 1);

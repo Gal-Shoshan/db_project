@@ -2,7 +2,7 @@
  * @file The app's order lists and how each one shows its orders: the date it uses and the person it names.
  *
  * The user's own lists (Pending Orders and Purchases) name the seller of each
- * order; the user's shop list (Sell mode Orders) names the buyer.
+ * order; the user's shop list (Export mode Orders) names the buyer.
  */
 
 import { SELLERS } from "@/features/sellers/sellers.js";
@@ -57,7 +57,7 @@ export const BUYER_PARTY = Object.freeze({
 });
 
 /**
- * Buy mode Pending Orders: the user's orders that wait for the seller, by the day they were placed.
+ * Import mode Pending Orders: the user's orders that wait for the seller, by the day they were placed.
  *
  * @type {Readonly<OrderList>}
  */
@@ -68,7 +68,7 @@ export const PENDING_ORDERS_LIST = Object.freeze({
 });
 
 /**
- * Buy mode Purchases: the user's orders that the seller approved, by the day they were approved.
+ * Import mode Purchases: the user's orders that the seller approved, by the day they were approved.
  *
  * @type {Readonly<OrderList>}
  */
@@ -79,7 +79,7 @@ export const PURCHASES_LIST = Object.freeze({
 });
 
 /**
- * Sell mode Orders: orders placed with the user's shop that wait for the user's approval, by the day they were placed.
+ * Export mode Orders: orders placed with the user's shop that wait for the user's approval, by the day they were placed.
  *
  * @type {Readonly<OrderList>}
  */

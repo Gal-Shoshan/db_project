@@ -1,5 +1,5 @@
 /**
- * @file Orders page of the Sell mode: orders placed with the user's shop that wait for the user's approval, with filters, sorting, approving and unapproving.
+ * @file Orders page of the Export mode: orders placed with the user's shop that wait for the user's approval, with filters, sorting, approving and unapproving.
  */
 
 import { useState } from "react";

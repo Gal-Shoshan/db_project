@@ -29,7 +29,7 @@ const personalAreaBar = () => screen.getByRole("navigation", { name: "Personal a
  * Picks a mode in the top bar.
  *
  * @param {import("@testing-library/user-event").UserEvent} user - User-event session.
- * @param {string} modeLabel - Visible label of the mode, for example "Buy".
+ * @param {string} modeLabel - Visible label of the mode, for example "Import".
  * @returns {Promise<void>} Resolves once the mode is clicked.
  */
 const chooseMode = (user, modeLabel) => user.click(within(personalAreaBar()).getByRole("radio", { name: modeLabel }));
@@ -65,42 +65,41 @@ function HistoryButtons() {
 }
 
 describe("Personal area", () => {
-  it("opens on the Sell mode's Orders option after signing in", async () => {
+  it("opens on the Export mode's Orders option after signing in", async () => {
     await renderSignedIn();
     expect(pageHeading()).toHaveTextContent("Orders");
-    expect(within(personalAreaBar()).getByRole("radio", { name: "Sell" })).toBeChecked();
+    expect(within(personalAreaBar()).getByRole("radio", { name: "Export" })).toBeChecked();
   });
 
-  it("shows the Sell options in a sidebar, with Orders selected", async () => {
+  it("shows the Export options in a sidebar, with Orders selected", async () => {
     await renderSignedIn();
-    const sidebar = screen.getByRole("navigation", { name: "Sell options" });
-    expect(within(sidebar).getAllByRole("link").map((link) => link.textContent)).toEqual(["Orders", "Products"]);
+    const sidebar = screen.getByRole("navigation", { name: "Export options" });
+    expect(within(sidebar).getAllByRole("link").map((link) => link.textContent)).toEqual(["Orders", "Export Availability"]);
     expect(within(sidebar).getByRole("link", { name: "Orders" })).toHaveAttribute("aria-current", "page");
   });
 
-  it("shows the Buy options in a sidebar, with Shopping selected", async () => {
+  it("shows the Import options in a sidebar, with Expected Import selected", async () => {
     const { user } = await renderSignedIn();
 
-    await chooseMode(user, "Buy");
+    await chooseMode(user, "Import");
 
-    expect(pageHeading()).toHaveTextContent("Shopping");
-    const sidebar = screen.getByRole("navigation", { name: "Buy options" });
+    expect(pageHeading()).toHaveTextContent("Expected Import");
+    const sidebar = screen.getByRole("navigation", { name: "Import options" });
     expect(within(sidebar).getAllByRole("link").map((link) => link.textContent)).toEqual([
-      "Shopping",
+      "Expected Import",
       "Pending Orders",
       "Purchases",
     ]);
-    expect(within(sidebar).getByRole("link", { name: "Shopping" })).toHaveAttribute("aria-current", "page");
-    expect(screen.queryByRole("navigation", { name: "Sell options" })).not.toBeInTheDocument();
+    expect(within(sidebar).getByRole("link", { name: "Expected Import" })).toHaveAttribute("aria-current", "page");
+    expect(screen.queryByRole("navigation", { name: "Export options" })).not.toBeInTheDocument();
   });
 
-  it("shows the Reports mode without a sidebar", async () => {
-    const { user } = await renderSignedIn();
+  it("offers only the Export and Import modes", async () => {
+    await renderSignedIn();
 
-    await chooseMode(user, "Reports");
-
-    expect(pageHeading()).toHaveTextContent("Reports");
-    expect(screen.queryByRole("navigation", { name: /options/ })).not.toBeInTheDocument();
+    expect(within(personalAreaBar()).getAllByRole("radio")).toHaveLength(2);
+    expect(within(personalAreaBar()).getByRole("radio", { name: "Export" })).toBeInTheDocument();
+    expect(within(personalAreaBar()).getByRole("radio", { name: "Import" })).toBeInTheDocument();
   });
 
   it("cannot be opened by URL without signing in", () => {
@@ -138,8 +137,8 @@ describe("Personal area", () => {
       .getAllByRole("radio")
       .forEach((radio) => expect(radio).not.toBeChecked());
 
-    await chooseMode(user, "Buy");
-    expect(pageHeading()).toHaveTextContent("Shopping");
+    await chooseMode(user, "Import");
+    expect(pageHeading()).toHaveTextContent("Expected Import");
   });
 
   it("logs out to the sign-in page", async () => {

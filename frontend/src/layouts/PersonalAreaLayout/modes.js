@@ -14,24 +14,23 @@ import { ROUTES } from "@/routes/paths.js";
 export const MODES = Object.freeze([
   {
     value: "sell",
-    label: "Sell",
+    label: "Export",
     path: ROUTES.sell,
     options: [
       { label: "Orders", path: ROUTES.sellOrders },
-      { label: "Products", path: ROUTES.sellProducts },
+      { label: "Export Availability", path: ROUTES.sellExportAvailability },
     ],
   },
   {
     value: "buy",
-    label: "Buy",
+    label: "Import",
     path: ROUTES.buy,
     options: [
-      { label: "Shopping", path: ROUTES.buyShopping },
+      { label: "Expected Import", path: ROUTES.buyExpectedImport },
       { label: "Pending Orders", path: ROUTES.buyPendingOrders },
       { label: "Purchases", path: ROUTES.buyPurchases },
     ],
   },
-  { value: "reports", label: "Reports", path: ROUTES.reports, options: [] },
 ]);
 
 /** Mode that opens right after signing in. */

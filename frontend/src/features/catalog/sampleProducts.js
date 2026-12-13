@@ -241,3 +241,10 @@ function buildSampleProducts() {
  * @type {ReadonlyArray<Product>}
  */
 export const SAMPLE_PRODUCTS = buildSampleProducts();
+
+/**
+ * Distinct product names of the sample catalog, in catalog order, for sample lists that need each name once.
+ *
+ * @type {ReadonlyArray<string>}
+ */
+export const DISTINCT_PRODUCT_NAMES = Object.freeze([...new Set(SAMPLE_PRODUCTS.map((product) => product.title))]);

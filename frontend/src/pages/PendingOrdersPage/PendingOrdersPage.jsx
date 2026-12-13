@@ -1,5 +1,5 @@
 /**
- * @file Pending Orders page of the Buy mode: the user's orders that sellers have not approved yet, with filters, sorting and cancelling.
+ * @file Pending Orders page of the Import mode: the user's orders that sellers have not approved yet, with filters, sorting and cancelling.
  */
 
 import { useState } from "react";

@@ -15,7 +15,6 @@ import { CartContext } from "./CartContext.js";
 import {
   EMPTY_CART,
   addOrderItemsToCart,
-  addProductToCart,
   changeQuantity,
   createOrdersFromCart,
   getCartSummary,
@@ -43,16 +42,6 @@ export default function CartProvider({ children }) {
   const [lines, setLines] = useState(EMPTY_CART);
   const [placedOrders, setPlacedOrders] = useState(null);
   const { placeOrders } = useOrders();
-
-  /**
-   * Adds one unit of a product and forgets the last order's confirmation.
-   *
-   * @param {import("@/features/catalog/sampleProducts.js").Product} product - The product to add.
-   */
-  const addProduct = useCallback((product) => {
-    setLines((currentLines) => addProductToCart(currentLines, product));
-    setPlacedOrders(null);
-  }, []);
 
   /**
    * Adds the items of an earlier order with their quantities, and forgets the last order's confirmation.
@@ -120,7 +109,6 @@ export default function CartProvider({ children }) {
       lines,
       ...getCartSummary(lines),
       placedOrders,
-      addProduct,
       addOrderItems,
       increaseQuantity,
       decreaseQuantity,
@@ -128,17 +116,7 @@ export default function CartProvider({ children }) {
       clearCart,
       placeOrder,
     }),
-    [
-      lines,
-      placedOrders,
-      addProduct,
-      addOrderItems,
-      increaseQuantity,
-      decreaseQuantity,
-      removeProduct,
-      clearCart,
-      placeOrder,
-    ],
+    [lines, placedOrders, addOrderItems, increaseQuantity, decreaseQuantity, removeProduct, clearCart, placeOrder],
   );
 
   return <CartContext value={cart}>{children}</CartContext>;
