@@ -29,6 +29,7 @@ LEFT JOIN (
 ) ra
     ON i.ProductID = ra.ProductID
 WHERE i.CountryID = @CountryID
+    AND i.Year < YEAR(CURDATE())
 GROUP BY
     i.ProductID,
     p.ProductName,
@@ -55,6 +56,7 @@ WITH ImportAverages AS (
         MAX(Year) AS LatestYear
     FROM DBWorkshop.Imports
     WHERE CountryID = @CountryID
+    AND i.Year < YEAR(CURDATE())
     GROUP BY CountryID, ProductID
 ),
 LatestImports AS (

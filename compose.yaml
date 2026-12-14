@@ -1,5 +1,21 @@
+
 services:
   frontend:
     build: ./frontend
     ports:
       - "8080:80"
+    depends_on:
+      - backend
+
+  backend:
+    build: ./backend
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: host.docker.internal
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: DBWorkshop
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
