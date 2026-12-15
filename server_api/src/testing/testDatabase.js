@@ -7,7 +7,7 @@
 
 import { loadDatabaseConfig } from "../config.js";
 import { createConnectionPool } from "../database/connection.js";
-import { createConnectionDbService } from "../database/dbService.js";
+import { createConnectionDbService, loadQueries } from "../database/dbService.js";
 
 const EMPTY_MATCHER_TABLES_STATEMENTS = Object.freeze([
   "DELETE FROM RejectedTradePair",
@@ -38,6 +38,7 @@ export const DATABASE_SKIP_REASON = process.env.DB_HOST
  * Opens test transactions on one connection pool.
  */
 export class TestDatabasePool {
+  #queries = loadQueries();
   #pool = createConnectionPool(loadDatabaseConfig());
 
   /**
@@ -55,7 +56,7 @@ export class TestDatabasePool {
       await connection.query(statement);
     }
     return {
-      db: createConnectionDbService(connection),
+      db: createConnectionDbService(connection, this.#queries),
       rollback: async () => {
         await connection.rollback();
         connection.release();

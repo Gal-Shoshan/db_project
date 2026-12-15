@@ -1,12 +1,12 @@
 # The API server
 
-How `server_api/` works inside: its layers, its files, the endpoints the web app calls, and how the matcher turns orders and offers into deals. For how to run the server and examples of each request and response, see [server_api/README.md](../server_api/README.md). The tables it uses are in [SCHEMA.md](SCHEMA.md), and the SQL queries it runs on them are in [QUERIES.md](QUERIES.md).
+How `server_api/` works inside: its layers, its files, the endpoints the web app calls, and how the matcher turns orders and offers into deals. For how to run the server and examples of each request and response, see [server_api/README.md](../server_api/README.md). The tables it uses are in [SCHEMA.md](SCHEMA.md). The SQL queries it runs on them are in `src/database/queries.sql`, and [QUERIES.md](QUERIES.md) explains each one.
 
 ## Overview
 
 `server_api` is an Express server written in Node.js. It is the web app's only source of data. It signs countries in, serves their import and export figures, and runs the matcher. The matcher pairs import orders with export offers and proposes deals that both sides must approve. All data lives in MySQL, so a restart loses nothing.
 
-A request passes through four layers. Middleware reads the session token. A route checks the request and calls a service. The service applies the rules. Only the DB service sends SQL to the database. A timer in the server also calls the matcher, to expire deals nobody answered in time.
+A request passes through four layers. Middleware reads the session token. A route checks the request and calls a service. The service applies the rules. Only the DB service sends SQL to the database, and it takes every query from `queries.sql`. A timer in the server also calls the matcher, to expire deals nobody answered in time.
 
 ```mermaid
 flowchart LR
@@ -15,6 +15,7 @@ flowchart LR
     routes --> services["Services<br/>the rules"]
     timer["Expiry timer"] --> services
     services --> db["DB service<br/>one function per query"]
+    sql["queries.sql<br/>the named queries"] -.->|"read once at startup"| db
     db --> mysql[("MySQL<br/>DBWorkshop")]
 ```
 
@@ -30,13 +31,15 @@ server_api/
 ├── migrations/
 │   └── load_tables.sql         Loads the CSV files when the database is created
 └── src/
-    ├── index.js                Starts everything: settings, database, services, the app and the expiry timer
+    ├── index.js                Starts everything: settings, queries, database, services, the app and the expiry timer
     ├── app.js                  Builds the Express app: JSON, session reader, routes, error handlers
     ├── config.js               Reads the settings from environment variables
     ├── errors.js               The error codes the server answers with
     ├── database/
     │   ├── connection.js       Opens the MySQL connection pool
-    │   └── dbService.js        The only file that runs SQL; also runs transactions
+    │   ├── dbService.js        The only file that runs SQL, by name from queries.sql; also runs transactions
+    │   ├── queries.sql         Every SQL query the server runs, grouped by topic
+    │   └── queryFile.js        Reads the named queries from queries.sql
     ├── middleware/
     │   ├── session.js          Reads, renews and requires the session token
     │   └── errorHandlers.js    Turns errors into JSON answers with an HTTP status
@@ -134,6 +137,17 @@ Routes: `routes/countryRoutes.js` and `routes/productRoutes.js`. `TradeDataServi
 ### Orders, offers and deals
 
 Routes: `routes/listingRoutes.js`, used once for `/orders` and once for `/offers`, and `routes/dealRoutes.js`. Each route checks its input with `schemas/requestSchemas.js`, then calls one method of `MatcherService` in `services/matcherService.js`. The next section explains how the matcher works.
+
+### The SQL queries
+
+Every SQL query the server runs is in `database/queries.sql`, grouped by topic. Each query has a `-- name:` line with its name and one comment line that says what it does. The SQL is written exactly as the server sends it, with `?` placeholders and no schema prefix.
+
+- **Loading.** `index.js` calls `loadQueries` from `database/dbService.js` once, before it connects. `database/queryFile.js` reads the file and splits it at the `-- name:` lines.
+- **Startup checks.** The server stops with a clear message if the file is missing, if a name appears twice or has no SQL under it, or if a query the DB service needs is not in the file.
+- **Running.** Each DB service function runs the query with its own name as a prepared statement. The three savepoint queries are sent as plain statements, because MySQL can't prepare them.
+- **Tests.** The tests load the file the same way. `database/dbService.test.js` checks that every function runs a query from the file, and that the file holds no query the service doesn't run.
+
+[QUERIES.md](QUERIES.md) explains each query and what runs it.
 
 ### Errors
 

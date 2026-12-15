@@ -110,7 +110,7 @@ Configuration files:
 
 - `compose.yaml`: the `db` service (MySQL, loaded from `tables/` on its first start), `server_api` on port 3000 and `frontend` on port 8080.
 - `Setup_queries.txt` and `tables/*.sql`: the database tables. `server_api/migrations/load_tables.sql` loads the CSV files, `tables/country_password.sql` adds each country's password hash, and `tables/rejected_trade_pair.sql` holds the order and offer pairs of rejected deals.
-- `queries.sql`: the SQL queries the server uses, and older ones it no longer runs. [docs/QUERIES.md](docs/QUERIES.md) says which are which.
+- `server_api/src/database/queries.sql`: every SQL query the server runs, each under its name. The server reads it once at startup. [docs/QUERIES.md](docs/QUERIES.md) explains each query.
 - `frontend/vite.config.js`: Vite and Vitest settings, and the `/api` forwarding.
 - `frontend/eslint.config.js`: lint rules.
 - `frontend/nginx.conf`: how nginx serves the app in Docker and forwards `/api` to the server.
@@ -241,7 +241,7 @@ db_project/
 ├── server_api/            Server
 │   ├── migrations/        Loads the CSV files into the database
 │   ├── src/
-│   │   ├── database/      Connection pool and the DB service, one function per query
+│   │   ├── database/      Connection pool, the DB service, and queries.sql with every query it runs
 │   │   ├── middleware/    Error responses and the session token
 │   │   ├── models/        Orders, offers and deals
 │   │   ├── routes/        HTTP routes
@@ -256,7 +256,6 @@ db_project/
 │   └── package.json       Dependencies and npm scripts
 ├── tables/                CSV data, the new tables' definitions, the password hashes and the rejected pairs table
 ├── compose.yaml           Docker Compose file
-├── queries.sql            SQL queries the server uses
 ├── Setup_queries.txt      Database schema
 └── README.md              This file
 ```
@@ -276,7 +275,7 @@ More documentation in `docs/`: [SCHEMA.md](docs/SCHEMA.md) for the database tabl
 - In `frontend/`, import from `src/` with the `@/` alias, and take URLs from `src/routes/paths.js`.
 - Modes and their sidebar options are listed in `frontend/src/layouts/PersonalAreaLayout/modes.js`.
 - The web app gets all data through `frontend/src/api/serverApi.js`; it holds no data of its own.
-- In `server_api/`, routes parse requests, services hold the rules, and only `src/database/dbService.js` runs SQL, always with `?` parameters.
+- In `server_api/`, routes parse requests, services hold the rules, and only `src/database/dbService.js` runs SQL. A new query goes in `src/database/queries.sql`, under a `-- name:` line, with `?` parameters, and its name goes in `QUERY_NAMES` in `dbService.js`.
 
 Before you share a change, run the tests and the linter, then these two checks from the project folder.
 

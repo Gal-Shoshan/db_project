@@ -126,4 +126,4 @@ Notes on the diagram:
 
 "Original" tables come from the first database design in `Setup_queries.txt`. The CSV files fill the first seven when the database is created. `TradeOffer` and `TradeHistory` start empty and only the app writes to them. `tables/` also has `trade_offer.csv` and `trade_history.csv`, but nothing loads them. The "Added for the app" tables are in `tables/*.sql`.
 
-How each table is created and loaded, and which queries read and write it, is in [QUERIES.md](QUERIES.md). How the server uses these tables is in [SERVER_API.md](SERVER_API.md).
+How each table is created and loaded, and which queries read and write it, is in [QUERIES.md](QUERIES.md). The server's queries themselves are in [`server_api/src/database/queries.sql`](../server_api/src/database/queries.sql). How the server uses these tables is in [SERVER_API.md](SERVER_API.md).

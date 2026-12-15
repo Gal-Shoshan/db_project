@@ -5,7 +5,7 @@
 import { createApp } from "./app.js";
 import { loadConfig, loadDatabaseConfig, loadSessionConfig } from "./config.js";
 import { createConnectionPool } from "./database/connection.js";
-import { createDbService } from "./database/dbService.js";
+import { createDbService, loadQueries } from "./database/dbService.js";
 import { AccountService } from "./services/accountService.js";
 import { MatcherService } from "./services/matcherService.js";
 import { SessionTokens } from "./services/sessionTokens.js";
@@ -32,13 +32,15 @@ async function expireOverdueDeals(matcher) {
  *
  * @returns {Promise<void>}
  * @throws {RangeError} If an environment variable is missing or holds an invalid setting.
+ * @throws {import("./database/queryFile.js").QueryFileError} If queries.sql is missing, breaks its rules or lacks a query.
  * @throws {Error} If the database cannot be reached.
  */
 async function main() {
   const config = loadConfig();
   const sessions = new SessionTokens({ ...loadSessionConfig(), now: () => new Date() });
+  const queries = loadQueries();
   const pool = createConnectionPool(loadDatabaseConfig());
-  const db = createDbService(pool);
+  const db = createDbService(pool, queries);
   await db.checkConnection();
   const matcher = new MatcherService({ db, now: () => new Date(), dealApprovalTimeoutMs: config.dealApprovalTimeoutMs });
   const services = { matcher, accounts: new AccountService(db), tradeData: new TradeDataService(db), sessions };
