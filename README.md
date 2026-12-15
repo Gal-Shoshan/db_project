@@ -217,7 +217,7 @@ npm run test:watch
 ```text
 db_project/
 ├── docs/                  Project documentation
-│   ├── QUERIES.md         What each SQL query does and what runs it
+│   ├── QUERIES.md         The SQL queries on the tables, and what runs each one
 │   ├── SCHEMA.md          The database tables and how they relate
 │   └── SERVER_API.md      How the server and its matcher work inside
 ├── frontend/              React app
@@ -261,7 +261,7 @@ db_project/
 └── README.md              This file
 ```
 
-More documentation in `docs/`: [SCHEMA.md](docs/SCHEMA.md) for the database tables, [SERVER_API.md](docs/SERVER_API.md) for how the server works inside, and [QUERIES.md](docs/QUERIES.md) for every SQL query.
+More documentation in `docs/`: [SCHEMA.md](docs/SCHEMA.md) for the database tables, [SERVER_API.md](docs/SERVER_API.md) for how the server works inside, and [QUERIES.md](docs/QUERIES.md) for the SQL queries on those tables.
 
 ## APIs
 

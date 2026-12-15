@@ -1,6 +1,6 @@
 # The API server
 
-How `server_api/` works inside: its layers, its files, the endpoints the web app calls, and how the matcher turns orders and offers into deals. For how to run the server and examples of each request and response, see [server_api/README.md](../server_api/README.md). The tables it uses are in [SCHEMA.md](SCHEMA.md), and every SQL query it runs is in [QUERIES.md](QUERIES.md).
+How `server_api/` works inside: its layers, its files, the endpoints the web app calls, and how the matcher turns orders and offers into deals. For how to run the server and examples of each request and response, see [server_api/README.md](../server_api/README.md). The tables it uses are in [SCHEMA.md](SCHEMA.md), and the SQL queries it runs on them are in [QUERIES.md](QUERIES.md).
 
 ## Overview
 
