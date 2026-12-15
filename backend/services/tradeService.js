@@ -9,8 +9,14 @@ const historyModel = require('../models/tradeHistoryModel');
 const currentYear = () => new Date().getFullYear();
 
 function validatePositiveAmount(amount) {
-    if (!Number.isFinite(amount) || amount <= 0) {
-        throw new Error('Amount must be a positive number');
+    if (
+        !Number.isFinite(amount) ||
+        amount <= 0 ||
+        Math.abs(amount * 100 - Math.round(amount * 100)) > 1e-8
+    ) {
+        throw new Error(
+            'Amount must be positive and have at most 2 decimal places'
+        );
     }
 }
 
@@ -27,6 +33,7 @@ async function createImportRequest(countryID, productID, amount) {
 
     try {
         await connection.beginTransaction();
+        await connection.execute('SELECT CountryID FROM DBWorkshop.Countries WHERE CountryID = ? FOR UPDATE', [countryID]);
 
         // Retrieve the country's current import requirements.
 
@@ -83,6 +90,7 @@ async function createExportOffer(countryID, productID, amount) {
 
     try {
         await connection.beginTransaction();
+        await connection.execute('SELECT CountryID FROM DBWorkshop.Countries WHERE CountryID = ? FOR UPDATE', [countryID]);
 
         const production =
             await productionModel.getExpectedProduction(
@@ -308,6 +316,14 @@ async function fulfillTrade(
             throw new Error('Cannot trade with yourself');
         }
 
+        // Serialize capacity-changing operations for both countries in a stable order.
+        for (const id of [importerID, exporterID].sort((a, b) => a - b)) {
+            await connection.execute(
+                'SELECT CountryID FROM DBWorkshop.Countries WHERE CountryID = ? FOR UPDATE',
+                [id]
+            );
+        }
+
         // 3. Check selected offer quantity.
 
         if (amount > Number(offer.Amount)) {
@@ -393,12 +409,15 @@ async function fulfillTrade(
 
         // 8. Delete the offer if fully satisfied.
 
-        if (amount === Number(offer.Amount)) {
-            await offerModel.deleteOffer(
-                connection,
-                offerID
-            );
-        }
+        const fulfilledCents = Math.round(amount * 100);
+const offerCents = Math.round(Number(offer.Amount) * 100);
+
+if (fulfilledCents >= offerCents) {
+    await offerModel.deleteOffer(
+        connection,
+        offerID
+    );
+}
 
         // 9. Commit everything together.
 

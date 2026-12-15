@@ -1,12 +1,3 @@
-/**
- * @file React context that carries the signed-in user and the sign-in and sign-out actions.
- */
-
-import { createContext } from "react";
-
-/**
- * Context value: `{user, signIn, signOut}`, or null outside AuthProvider.
- *
- * @type {import("react").Context<{user: {email: string} | null, signIn: function(string): void, signOut: function(): void} | null>}
- */
+/** @file Authentication context shared by pages and API clients. */
+import { createContext } from 'react';
 export const AuthContext = createContext(null);

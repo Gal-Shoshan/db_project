@@ -64,6 +64,7 @@ async function deleteOffer(connection, offerID) {
 }
 
 
+
 async function getOffersForCountry(
     connection,
     countryID,
@@ -80,17 +81,132 @@ async function getOffersForCountry(
 
     const ordering = orderBy[sort] || orderBy.amount_desc;
 
-    let partnerColumn;
-
-    if (direction === 'import') {
-        partnerColumn = 't.ExporterID';
-    } else if (direction === 'export') {
-        partnerColumn = 't.ImporterID';
-    } else {
+    if (!['import', 'export'].includes(direction)) {
         throw new Error('Invalid trade direction');
     }
 
+    const isImport = direction === 'import';
+
+    const partnerColumn = isImport
+        ? 't.ExporterID'
+        : 't.ImporterID';
+
+    const capacityCTEs = isImport
+        ? `
+            ImportAverages AS (
+                SELECT
+                    ProductID,
+                    AVG(\`Amount (tonnes)\`) AS AverageImport
+                FROM DBWorkshop.Imports
+                WHERE CountryID = ?
+                  AND Year < YEAR(CURDATE())
+                GROUP BY ProductID
+            ),
+            CompletedImports AS (
+                SELECT
+                    ProductID,
+                    SUM(\`Amount (tonnes)\`) AS CompletedAmount
+                FROM DBWorkshop.Imports
+                WHERE CountryID = ?
+                  AND Year = YEAR(CURDATE())
+                GROUP BY ProductID
+            ),
+            OrderedImports AS (
+                SELECT
+                    ProductID,
+                    SUM(Amount) AS OrderedAmount
+                FROM DBWorkshop.TradeOffer
+                WHERE ImporterID = ?
+                GROUP BY ProductID
+            ),
+            Capacity AS (
+                SELECT
+                    a.ProductID,
+                    a.AverageImport
+                        - COALESCE(c.CompletedAmount, 0)
+                        - COALESCE(o.OrderedAmount, 0)
+                        AS RemainingCapacity
+                FROM ImportAverages a
+                LEFT JOIN CompletedImports c
+                    ON c.ProductID = a.ProductID
+                LEFT JOIN OrderedImports o
+                    ON o.ProductID = a.ProductID
+            )
+        `
+        : `
+            ProductionAverages AS (
+                SELECT
+                    ProductID,
+                    AVG(\`Produced (tonnes)\`) AS AverageProduction
+                FROM DBWorkshop.Production
+                WHERE CountryID = ?
+                  AND Year < YEAR(CURDATE())
+                GROUP BY ProductID
+            ),
+            CompletedExports AS (
+                SELECT
+                    ProductID,
+                    SUM(Amount) AS ExportedAmount
+                FROM DBWorkshop.TradeHistory
+                WHERE ExporterID = ?
+                GROUP BY ProductID
+            ),
+            OpenOffers AS (
+                SELECT
+                    ProductID,
+                    SUM(Amount) AS OfferedAmount
+                FROM DBWorkshop.TradeOffer
+                WHERE ExporterID = ?
+                GROUP BY ProductID
+            ),
+            Capacity AS (
+                SELECT
+                    a.ProductID,
+                    a.AverageProduction
+                        - COALESCE(e.ExportedAmount, 0)
+                        - COALESCE(o.OfferedAmount, 0)
+                        AS RemainingCapacity
+                FROM ProductionAverages a
+                LEFT JOIN CompletedExports e
+                    ON e.ProductID = a.ProductID
+                LEFT JOIN OpenOffers o
+                    ON o.ProductID = a.ProductID
+            )
+        `;
+
+    const capacityParams = isImport
+        ? [countryID, countryID, countryID]
+        : [countryID, countryID, countryID];
+
+    const previousDealsFilter = previousDealsOnly
+        ? `
+            AND EXISTS (
+                SELECT 1
+                FROM DBWorkshop.TradeHistory h
+                WHERE
+                    (
+                        h.ImporterID = ?
+                        AND h.ExporterID = ${partnerColumn}
+                    )
+                    OR
+                    (
+                        h.ExporterID = ?
+                        AND h.ImporterID = ${partnerColumn}
+                    )
+            )
+        `
+        : '';
+
+    const params = [
+        ...capacityParams,
+        countryID,
+        ...(previousDealsOnly ? [countryID, countryID] : [])
+    ];
+
     const [rows] = await connection.execute(`
+        WITH
+        ${capacityCTEs}
+
         SELECT
             t.TradeOfferID,
             t.ProductID,
@@ -99,7 +215,8 @@ async function getOffersForCountry(
             t.ExporterID,
             ${partnerColumn} AS PartnerID,
             c.CountryName AS PartnerCountry,
-            t.Amount
+            t.Amount,
+            cap.RemainingCapacity
 
         FROM DBWorkshop.TradeOffer t
 
@@ -109,40 +226,28 @@ async function getOffersForCountry(
         JOIN DBWorkshop.Countries c
             ON c.CountryID = ${partnerColumn}
 
+        JOIN Capacity cap
+            ON cap.ProductID = t.ProductID
+
         WHERE
             ${
-                direction === 'import'
+                isImport
                     ? 't.ExporterID IS NOT NULL'
                     : 't.ImporterID IS NOT NULL'
             }
 
-          AND ${partnerColumn} <> ?
+            AND ${partnerColumn} <> ?
 
-          ${previousDealsOnly ? `
-              AND EXISTS (
-                  SELECT 1
-                  FROM DBWorkshop.TradeHistory h
-                  WHERE
-                      (
-                          h.ImporterID = ?
-                          AND h.ExporterID = ${partnerColumn}
-                      )
-                      OR
-                      (
-                          h.ExporterID = ?
-                          AND h.ImporterID = ${partnerColumn}
-                      )
-              )
-          ` : ''}
+            AND cap.RemainingCapacity > 0
+
+            ${previousDealsFilter}
 
         ORDER BY ${ordering}
-    `, previousDealsOnly
-        ? [countryID, countryID, countryID]
-        : [countryID]
-    );
+    `, params);
 
     return rows;
 }
+
 
 
 module.exports = {

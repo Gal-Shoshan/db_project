@@ -1,42 +1,43 @@
-/**
- * @file Provider that holds the signed-in user for the whole application.
- *
- * The session lives in memory only, so the sign-in form is the one way into
- * the personal area: a reload or a typed URL starts signed out. Signing in is
- * local for now; no server checks the credentials, and only the email address
- * is kept.
- */
+/** @file Provides the active country-ID session. */
+import { useCallback, useMemo, useState } from 'react';
+import { AuthContext } from './AuthContext.js';
 
-import { useCallback, useMemo, useState } from "react";
-import { AuthContext } from "./AuthContext.js";
+const API = '/api';
+const storedToken = () => localStorage.getItem('dbw_token');
+const storedUser = () => {
+  try { return JSON.parse(localStorage.getItem('dbw_country') || 'null'); } catch { return null; }
+};
 
-/**
- * Provides the signed-in user and the signIn and signOut actions to everything inside it.
- *
- * @param {object} props - Provider props.
- * @param {import("react").ReactNode} props.children - The part of the app that can use the session.
- * @returns {JSX.Element} The provider.
- */
 export default function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(storedToken);
+  const [user, setUser] = useState(storedUser);
 
-  /**
-   * Starts a session for the given email address.
-   *
-   * @param {string} email - Email address the user signed in with.
-   */
-  const signIn = useCallback((email) => {
-    setUser({ email });
+  const signIn = useCallback(async ({ countryID }) => {
+    const response = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ countryID: Number(countryID) }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not start country session.');
+
+    localStorage.setItem('dbw_token', data.token);
+    localStorage.setItem('dbw_country', JSON.stringify(data.user));
+    // Remove keys from the previous email/password authentication flow.
+    localStorage.removeItem('dbw_user');
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
   }, []);
 
-  /**
-   * Ends the current session; does nothing when no one is signed in.
-   */
   const signOut = useCallback(() => {
+    localStorage.removeItem('dbw_token');
+    localStorage.removeItem('dbw_country');
+    localStorage.removeItem('dbw_user');
+    setToken(null);
     setUser(null);
   }, []);
 
-  const session = useMemo(() => ({ user, signIn, signOut }), [user, signIn, signOut]);
-
+  const session = useMemo(() => ({ user, token, signIn, signOut }), [user, token, signIn, signOut]);
   return <AuthContext value={session}>{children}</AuthContext>;
 }

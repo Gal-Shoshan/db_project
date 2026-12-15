@@ -1,9 +1,15 @@
 require('dotenv').config();
-
+/*
+if (!process.env.AUTH_SECRET || process.env.AUTH_SECRET.length < 32) {
+    throw new Error('AUTH_SECRET must be set to a random value of at least 32 characters.');
+}
+*/
 const express = require('express');
 
 const app = express();
 
+const authRoutes = require('./routes/authRoutes');
+const { requireAuth } = require('./middleware/auth');
 const importRoutes = require('./routes/importRoutes');
 const productionRoutes = require('./routes/productionRoutes');
 const tradeRoutes = require('./routes/tradeRoutes');
@@ -16,9 +22,10 @@ app.get('/', (req, res) => {
     res.send('DBWorkshop API is running');
 });
 
-app.use('/api/imports', importRoutes);
-app.use('/api/production', productionRoutes);
-app.use('/api/trades', tradeRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/imports', requireAuth, importRoutes);
+app.use('/api/production', requireAuth, productionRoutes);
+app.use('/api/trades', requireAuth, tradeRoutes);
 
 app.use(errorHandler);
 

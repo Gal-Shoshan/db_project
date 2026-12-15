@@ -1,182 +1,92 @@
-# db_project
+# DBWorkshop
 
-A React web app for buying and selling, with sample data and no server yet.
+A React + Express application for country-level food import requirements, available production, and bilateral trade offers.
 
-## Overview
+## Application functions
 
-A single-page React app in `frontend/`, built with Vite. Users sign in with any email and password, then buy from a sample catalog, sell from their own shop and view sales reports. All data is generated sample data, kept in memory until logout. There is no backend or database yet.
+- **Expected imports:** historical import average, amount already ordered, amount received in the current year, remaining need, and creation of import requests.
+- **Available production:** historical production average, completed exports, open export offers, remaining available amount, and creation of export offers.
+- **Trade offers:** offers to import and requests to export, quantity filters, previous-trade-partner filtering, and partial or full fulfillment.
+- **Country access:** enter a valid `CountryID` from `DBWorkshop.Countries`. No email, password, registration, or application user table is required.
 
-## Features
-
-- Home, sign-in and sign-up pages. Sign-up only shows a "not connected" notice.
-- A personal area, reachable only by signing in, with three modes: Buy, Sell and Reports.
-- **Buy → Shopping:** 237 sample products with search, filters, sorting and paging.
-- **Buy → Pending Orders:** orders waiting for the seller; view details or cancel.
-- **Buy → Purchases:** approved orders; view details or add their products to the cart again.
-- **Cart:** a window at the bottom right of the Buy pages. "Order" creates one pending order per seller.
-- **Sell → Orders:** orders from buyers; approve or unapprove (delete) each one.
-- **Sell → Products:** the user's shop products; edit, remove or add products.
-- **Reports:** monthly sales and purchases from placeholder figures, as tiles, a chart and a table.
-- A profile page and log out.
-- Light and dark mode, following the system setting.
-- Nothing is sent over the network or saved in the browser.
-
-## Tech stack
-
-| Component | Technology | Version |
-| --- | --- | --- |
-| Language | JavaScript (JSX) | ES modules |
-| UI library | React and React DOM | 19.3.1 |
-| Routing | React Router | 8.5.1 |
-| Build tool | Vite with `@vitejs/plugin-react` | 8.3.8 (plugin 6.3.0) |
-| Styling | CSS Modules and CSS custom properties | Built into Vite |
-| Tests | Vitest, React Testing Library, jsdom | 5.1.0, 16.3.3, 29.1.1 |
-| Linting | ESLint | 10.14.0 |
-| Container | Node.js build, nginx server | `node:24-alpine`, `nginx:1.30-alpine` |
+The backend validates the supplied country ID, signs a short-lived session token, and derives `req.countryID` from that token for every protected query. The frontend cannot change the country for an active session by modifying request parameters or bodies.
 
 ## Prerequisites
 
-| Tool | Version | Purpose |
-| --- | --- | --- |
-| Node.js | 22.22+, 24.x or 26+ (tested with 24.11.1) | Dev server, build, tests, lint |
-| npm | Comes with Node.js | Installs dependencies, runs scripts |
-| Docker | Tested with 28.5.1 | Runs the app without Node.js |
+- Node.js 22+ and npm (for local development)
+- MySQL 8.0+ with the `DBWorkshop` schema and source data loaded
+- Docker Compose (optional)
 
-## Installation
+## Database migration
 
-1. Get the project files. TODO: verify (no git repository yet, so no clone URL).
-
-2. Go to the frontend folder. The npm commands below run from there.
-
-   ```bash
-   cd frontend
-   ```
-
-3. Install the dependencies. Run it once, and again when `package.json` changes. Not needed for Docker.
-
-   ```bash
-   npm install
-   ```
+Run `backend/migrations.sql` once against the MySQL server after the existing DBWorkshop tables have been created. It makes `TradeOffer.TradeOfferID` auto-incrementing, as required by the API inserts. It does not create an application account table or alter/delete existing trade, import, production, or country data.
 
 ## Configuration
 
-The app reads no environment variables. Configuration files:
+Copy `.env.example` to `.env` in the project root and set both values:
 
-- `compose.yaml`: the `frontend` service, on port 8080.
-- `frontend/vite.config.js`: Vite and Vitest settings.
-- `frontend/eslint.config.js`: lint rules.
-- `frontend/nginx.conf`: how nginx serves the app in Docker.
-
-## Running
-
-### Development
-
-In `frontend/`, start the dev server at `http://localhost:5173`. It reloads on every save; Ctrl+C stops it.
-
-```bash
-npm run dev
+```env
+DB_PASSWORD=your_mysql_root_password
+AUTH_SECRET=a_long_random_secret_value_at_least_32_characters
 ```
 
-### Production
+The Docker backend connects to host MySQL through `host.docker.internal`. `compose.yaml` maps the root `.env` values into the backend container. Do not commit `.env` or share it in archives.
 
-Build the app into `frontend/dist/`. Run it after code changes.
+For running the backend directly on the host, create `backend/.env` with `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_USER`, `DB_PASSWORD`, `DB_NAME=DBWorkshop`, `PORT=3000`, and `AUTH_SECRET`.
 
-```bash
-npm run build
-```
+## Run with Docker
 
-Serve that build at `http://localhost:4173` to check it. Ctrl+C stops it.
-
-```bash
-npm run preview
-```
-
-### Docker
-
-From the project folder, build and start the app at `http://localhost:8080`. Run it again after code changes; Ctrl+C stops it.
+From the project root:
 
 ```bash
 docker compose up --build
 ```
 
-Remove the container when you are done.
+Open <http://localhost:8080>. The frontend nginx server proxies `/api/` to the backend container.
+
+## Run locally
+
+Terminal 1:
 
 ```bash
-docker compose down
+cd backend
+npm install
+npm start
 ```
 
-## Testing
-
-Vitest tests sit next to the code they cover (`*.test.js`, `*.test.jsx`). Run these commands in `frontend/`.
-
-Run all tests once. Run it before you share a change.
+Terminal 2:
 
 ```bash
-npm test
+cd frontend
+npm install
+npm run dev
 ```
 
-Check the code with ESLint. Run it before you share a change.
+For Vite development, configure the dev server proxy in `frontend/vite.config.js` or use the Docker/nginx path. The production nginx config already proxies `/api/`.
 
-```bash
-npm run lint
-```
+## API
 
-Rerun the tests on every save while you work. Ctrl+C stops it.
+All `/api/imports`, `/api/production`, and `/api/trades` endpoints require `Authorization: Bearer <token>`.
 
-```bash
-npm run test:watch
-```
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/auth/login` | Start a country session (`countryID`) |
+| GET | `/api/imports/expected` | Expected imports for the session country |
+| GET | `/api/production/expected` | Available production for the session country |
+| GET | `/api/trades/offers?direction=import\|export` | Offers to import or requests to export |
+| POST | `/api/trades/import-request` | Create import request (`productID`, `amount`) |
+| POST | `/api/trades/export-offer` | Create export offer (`productID`, `amount`) |
+| POST | `/api/trades/:offerID/fulfill` | Fulfill selected offer (`amount`, `direction`) |
 
-## Project structure
+Trade fulfillment runs in a MySQL transaction: the selected offer is locked and reduced, current-year import totals are updated, and trade history is upserted. If any operation fails, the transaction is rolled back.
 
-```text
-db_project/
-├── frontend/              React app
-│   ├── src/
-│   │   ├── auth/          Sign-in session and route guard
-│   │   ├── components/    Shared UI components
-│   │   ├── features/      Cart, catalog, orders, reports, shop, sellers and users
-│   │   ├── hooks/         Custom React hooks
-│   │   ├── layouts/       Page layouts and top bars
-│   │   ├── pages/         One folder per page
-│   │   ├── routes/        URL paths
-│   │   ├── styles/        Global styles and design tokens
-│   │   ├── utils/         Formatting and helper functions
-│   │   ├── App.jsx        Route table
-│   │   └── main.jsx       Entry point
-│   ├── Dockerfile         Builds the app and serves it with nginx
-│   ├── nginx.conf         nginx settings
-│   └── package.json       Dependencies and npm scripts
-├── compose.yaml           Docker Compose file
-└── README.md              This file
-```
+## Important data assumptions
 
-## APIs
+- Historical import and production averages exclude the current calendar year.
+- Completed imports are added to the current-year `Imports` row.
+- `TradeHistory.Amount` is cumulative for each importer/exporter/product tuple. The supplied schema has no trade date/year, so completed exports cannot be assigned to individual production years. The production availability calculation therefore subtracts cumulative recorded exports from the historical average; this is a simplifying model assumption, not a year-accurate inventory ledger.
+- Existing `TradeHistory` rows are assumed to have the unique key `(ImporterID, ExporterID, ProductID)` and an `Amount` column as shown in `Setup_queries.txt`.
 
-Not applicable.
+## Security limitation
 
-## Contributing
-
-- Follow the workspace's code-conventions skill: a short JSDoc block on every file and function, no line comments.
-- Each component and page has its own folder with its `.jsx` file, CSS Module and tests.
-- Import from `src/` with the `@/` alias, and take URLs from `src/routes/paths.js`.
-- Modes and their sidebar options are listed in `src/layouts/PersonalAreaLayout/modes.js`.
-- Sample data lives in `src/features/`, ready to be replaced by a server.
-
-Before you share a change, run the tests and the linter, then these two checks from the project folder.
-
-Check the code conventions.
-
-```bash
-python ../.claude/skills/code-conventions/scripts/check_conventions.py frontend/src
-```
-
-Check this README.
-
-```bash
-python ../.claude/skills/project-docs/scripts/check_docs.py .
-```
-
-## License
-
-Not applicable.
+Country-ID-only access is identification, not strong authentication. Anyone who knows or guesses a valid country ID can start a session for that country. The HMAC token is signed with `AUTH_SECRET`, expires after seven days, and prevents clients from changing the country ID inside an issued token. It does not prove that the person entering the ID is authorized to represent that country. This mode is suitable for a coursework/demo environment, not deployment with real country or trade data. For production use, add a credential or another trusted identity-verification mechanism.

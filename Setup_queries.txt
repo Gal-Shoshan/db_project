@@ -41,7 +41,7 @@ CREATE TABLE `DBWorkshop`.`Products` (
 CREATE TABLE `DBWorkshop`.`FoodWaste` (
   `CountryID` INT NOT NULL,
   `Year` YEAR(4) NOT NULL,
-  `Amount` FLOAT NOT NULL,
+  `Amount` DECIMAL(15,2) NOT NULL,
   PRIMARY KEY (`CountryID`, `Year`),
   INDEX `Secondary` (`Year` ASC) VISIBLE,
   
@@ -56,7 +56,7 @@ CREATE TABLE `DBWorkshop`.`Imports` (
   `CountryID` INT NOT NULL,
   `ProductID` INT NOT NULL,
   `Year` YEAR(4) NOT NULL,
-  `Amount (tonnes)` FLOAT NOT NULL,
+  `Amount (tonnes)` DECIMAL(15,2) NOT NULL,
   PRIMARY KEY (`CountryID`, `ProductID`, `Year`),
   INDEX `fk_Imports_2_idx` (`ProductID` ASC) VISIBLE,
   INDEX `index3` (`Year` ASC) VISIBLE,
@@ -78,7 +78,7 @@ CREATE TABLE `DBWorkshop`.`Production` (
   `CountryID` INT NOT NULL,
   `ProductID` INT NOT NULL,
   `Year` YEAR(4) NOT NULL,
-  `Produced (tonnes)` FLOAT NOT NULL,
+  `Produced (tonnes)` DECIMAL(15,2) NOT NULL,
   PRIMARY KEY (`CountryID`, `ProductID`, `Year`),
   INDEX `fk_Production_2_idx` (`ProductID` ASC) VISIBLE,
   
@@ -96,19 +96,19 @@ CREATE TABLE `DBWorkshop`.`Production` (
 );
 
 CREATE TABLE `DBWorkshop`.`TradeOffer` (
-  `TradeOfferID` INT NOT NULL,
-  `ImporterId` INT NULL,
+  `TradeOfferID` INT NOT NULL AUTO_INCREMENT,
+  `ImporterID` INT NULL,
   `ExporterID` INT NULL,
-  `ProductId` INT NOT NULL,
-  `Amount` INT NOT NULL,
+  `ProductID` INT NOT NULL,
+  `Amount` DECIMAL(15,2) NOT NULL,
   PRIMARY KEY (`TradeOfferID`),
-  INDEX `fk_TradeOffer_1_idx` (`ImporterId` ASC) VISIBLE,
+  INDEX `fk_TradeOffer_1_idx` (`ImporterID` ASC) VISIBLE,
   INDEX `fk_TradeOffer_2_idx` (`ExporterID` ASC) VISIBLE,
-  INDEX `fk_TradeOffer_3_idx` (`ProductId` ASC) VISIBLE,
+  INDEX `fk_TradeOffer_3_idx` (`ProductID` ASC) VISIBLE,
   INDEX `index5` (`Amount` ASC) VISIBLE,
   
   CONSTRAINT `fk_TradeOffer_1`
-    FOREIGN KEY (`ImporterId`)
+    FOREIGN KEY (`ImporterID`)
     REFERENCES `DBWorkshop`.`Countries` (`CountryID`)
     ON DELETE RESTRICT
     ON UPDATE RESTRICT,
@@ -120,7 +120,7 @@ CREATE TABLE `DBWorkshop`.`TradeOffer` (
     ON UPDATE RESTRICT,
     
   CONSTRAINT `fk_TradeOffer_3`
-    FOREIGN KEY (`ProductId`)
+    FOREIGN KEY (`ProductID`)
     REFERENCES `DBWorkshop`.`Products` (`ProductID`)
     ON DELETE RESTRICT
     ON UPDATE RESTRICT
@@ -131,7 +131,7 @@ CREATE TABLE `DBWorkshop`.`TradeHistory` (
   `ImporterID` INT NOT NULL,
   `ExporterID` INT NOT NULL,
   `ProductID` INT NOT NULL,
-  `Amount` INT NOT NULL DEFAULT 0,
+  `Amount` DECIMAL(15,2) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
 
   UNIQUE INDEX `UniqueTrade` (`ImporterID`, `ExporterID`, `ProductID`),

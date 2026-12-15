@@ -2,13 +2,7 @@ const importService = require('../services/importService');
 
 async function getExpectedImports(req, res, next) {
     try {
-        const countryID = Number(req.params.countryID);
-
-        if (!Number.isInteger(countryID)) {
-            return res.status(400).json({
-                error: 'Invalid country ID'
-            });
-        }
+        const countryID = req.countryID;
 
         const result = await importService.getExpectedImports(
             countryID,

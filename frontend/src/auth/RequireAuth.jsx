@@ -3,7 +3,6 @@
  */
 
 import { Navigate, Outlet } from "react-router";
-import { ROUTES } from "@/routes/paths.js";
 import { useAuth } from "./useAuth.js";
 
 /**
@@ -13,5 +12,5 @@ import { useAuth } from "./useAuth.js";
  */
 export default function RequireAuth() {
   const { user } = useAuth();
-  return user ? <Outlet /> : <Navigate to={ROUTES.signIn} replace />;
+  return user ? <Outlet /> : <Navigate to={'/sign-in'} replace />;
 }

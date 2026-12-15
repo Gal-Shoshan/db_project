@@ -6,7 +6,7 @@ const controller = require('../controllers/tradeController');
 // Retrieve available offers and requests.
 
 router.get(
-    '/:countryID/offers',
+    '/offers',
     controller.getTradeOffers
 );
 

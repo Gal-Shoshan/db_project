@@ -5,12 +5,11 @@ const tradeService = require('../services/tradeService');
 
 async function createImportRequest(req, res, next) {
     try {
-        const countryID = Number(req.body.countryID);
+        const countryID = req.countryID;
         const productID = Number(req.body.productID);
         const amount = Number(req.body.amount);
 
         if (
-            !Number.isInteger(countryID) ||
             !Number.isInteger(productID) ||
             !Number.isFinite(amount)
         ) {
@@ -40,12 +39,11 @@ async function createImportRequest(req, res, next) {
 
 async function createExportOffer(req, res, next) {
     try {
-        const countryID = Number(req.body.countryID);
+        const countryID = req.countryID;
         const productID = Number(req.body.productID);
         const amount = Number(req.body.amount);
 
         if (
-            !Number.isInteger(countryID) ||
             !Number.isInteger(productID) ||
             !Number.isFinite(amount)
         ) {
@@ -75,15 +73,9 @@ async function createExportOffer(req, res, next) {
 
 async function getTradeOffers(req, res, next) {
     try {
-        const countryID = Number(req.params.countryID);
+        const countryID = req.countryID;
 
         const direction = req.query.direction;
-
-        if (!Number.isInteger(countryID)) {
-            return res.status(400).json({
-                error: 'Invalid country ID'
-            });
-        }
 
         const result = await tradeService.getTradeOffers(
             countryID,
@@ -107,13 +99,12 @@ async function getTradeOffers(req, res, next) {
 
 async function fulfillTrade(req, res, next) {
     try {
-        const countryID = Number(req.body.countryID);
+        const countryID = req.countryID;
         const offerID = Number(req.params.offerID);
         const amount = Number(req.body.amount);
         const direction = req.body.direction;
 
         if (
-            !Number.isInteger(countryID) ||
             !Number.isInteger(offerID) ||
             !Number.isFinite(amount)
         ) {

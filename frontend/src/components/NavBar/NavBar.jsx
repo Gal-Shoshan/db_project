@@ -1,5 +1,5 @@
 /**
- * @file Top bar of the public pages: the brand, linking home, and the sign-in and sign-up links.
+ * @file Top bar of the public pages: the brand, linking home, and the sign-in link.
  */
 
 import { Link, NavLink } from "react-router";
@@ -25,9 +25,6 @@ export default function NavBar() {
       <div className={styles.links}>
         <NavLink to={ROUTES.signIn} className={topBarItemClassName}>
           Sign in
-        </NavLink>
-        <NavLink to={ROUTES.signUp} className={topBarItemClassName}>
-          Sign up
         </NavLink>
       </div>
     </TopBar>

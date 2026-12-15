@@ -4,7 +4,7 @@ const router = express.Router();
 const controller = require('../controllers/productionController');
 
 router.get(
-    '/:countryID/expected',
+    '/expected',
     controller.getExpectedProduction
 );
 

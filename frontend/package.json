@@ -2,7 +2,7 @@
   "name": "db-project-frontend",
   "private": true,
   "version": "0.1.0",
-  "description": "React web application for db_project with home, sign-in and sign-up pages.",
+  "description": "React web application for country-ID-based DBWorkshop access.",
   "type": "module",
   "engines": {
     "node": "^22.22.0 || ^24.0.0 || >=26.0.0"
