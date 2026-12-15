@@ -3,32 +3,33 @@
  */
 
 import { fireEvent, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fromPosition } from "@/components/AmountRuler/rulerScale.js";
 import { MAX_ORDERED_AMOUNT } from "@/features/expected-imports/expectedImports.js";
 import { DEFAULT_EXPECTED_IMPORT_SORT } from "@/features/expected-imports/expectedImportsConfig.js";
-import { SAMPLE_EXPECTED_IMPORTS } from "@/features/expected-imports/sampleExpectedImports.js";
+import { EXPECTED_IMPORT_FIXTURES } from "@/test/fixtures/expectedImports.js";
 import { sortExpectedImports } from "@/features/expected-imports/searchExpectedImports.js";
 import { DEFAULT_TREND_YEARS } from "@/features/trade-lists/tradeListQuery.js";
 import { ROUTES } from "@/routes/paths.js";
+import { TEST_COUNTRY } from "@/test/fakeServerApi.js";
 import { renderApp } from "@/test/renderApp.jsx";
 import { signInThroughForm } from "@/test/signInThroughForm.js";
 import { formatCount } from "@/utils/formatters.js";
 import { countRisingYears } from "@/utils/yearlyTrends.js";
 
-const IMPORT_COUNT = SAMPLE_EXPECTED_IMPORTS.length;
-const PARTLY_RECEIVED = SAMPLE_EXPECTED_IMPORTS.find(
+const IMPORT_COUNT = EXPECTED_IMPORT_FIXTURES.length;
+const PARTLY_RECEIVED = EXPECTED_IMPORT_FIXTURES.find(
   (item) =>
     item.receivedAmount > 0 &&
     item.receivedAmount < item.recommendedAmount &&
     item.orderedAmount === item.recommendedAmount,
 );
-const OVER_RECOMMENDED = SAMPLE_EXPECTED_IMPORTS.find((item) => item.receivedAmount > item.recommendedAmount);
-const NOTHING_ORDERED = SAMPLE_EXPECTED_IMPORTS.find((item) => item.orderedAmount === 0);
-const PARTLY_ARRIVED_ORDER = SAMPLE_EXPECTED_IMPORTS.find(
+const OVER_RECOMMENDED = EXPECTED_IMPORT_FIXTURES.find((item) => item.receivedAmount > item.recommendedAmount);
+const NOTHING_ORDERED = EXPECTED_IMPORT_FIXTURES.find((item) => item.orderedAmount === 0);
+const PARTLY_ARRIVED_ORDER = EXPECTED_IMPORT_FIXTURES.find(
   (item) => item.receivedAmount > 0 && item.receivedAmount < item.orderedAmount,
 );
-const FULLY_ARRIVED_ORDER = SAMPLE_EXPECTED_IMPORTS.find(
+const FULLY_ARRIVED_ORDER = EXPECTED_IMPORT_FIXTURES.find(
   (item) => item.receivedAmount > 0 && item.receivedAmount === item.orderedAmount,
 );
 
@@ -112,7 +113,7 @@ describe("ExpectedImportPage", () => {
       within(importSidebar())
         .getAllByRole("link")
         .map((link) => link.textContent),
-    ).toEqual(["Expected Import", "Pending Orders", "Purchases"]);
+    ).toEqual(["Expected Import", "Deal Proposals"]);
     expect(within(importSidebar()).getByRole("link", { name: "Expected Import" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -134,7 +135,7 @@ describe("ExpectedImportPage", () => {
         .map((header) => header.textContent),
     ).toEqual(["Product name", "Recommended amount", "Amount ordered", "Amount received", "Order"]);
     expect(screen.getByText(`${IMPORT_COUNT} products`)).toBeInTheDocument();
-    const expectedOrder = sortExpectedImports(SAMPLE_EXPECTED_IMPORTS, DEFAULT_EXPECTED_IMPORT_SORT);
+    const expectedOrder = sortExpectedImports(EXPECTED_IMPORT_FIXTURES, DEFAULT_EXPECTED_IMPORT_SORT);
     expect(shownProductNames()).toEqual(expectedOrder.map((item) => item.productName));
   });
 
@@ -167,7 +168,7 @@ describe("ExpectedImportPage", () => {
 
   it("sorts by the ordered units that have not arrived yet, most first", async () => {
     const { user } = await openExpectedImport();
-    const byLeftToOrder = [...SAMPLE_EXPECTED_IMPORTS].sort(
+    const byLeftToOrder = [...EXPECTED_IMPORT_FIXTURES].sort(
       (left, right) =>
         right.orderedAmount - right.receivedAmount - (left.orderedAmount - left.receivedAmount) ||
         left.productName.localeCompare(right.productName),
@@ -184,7 +185,7 @@ describe("ExpectedImportPage", () => {
     await user.selectOptions(screen.getByLabelText("Sort by"), "Product Name: A to Z");
 
     expect(shownProductNames()).toEqual(
-      sortExpectedImports(SAMPLE_EXPECTED_IMPORTS, "name-asc").map((item) => item.productName),
+      sortExpectedImports(EXPECTED_IMPORT_FIXTURES, "name-asc").map((item) => item.productName),
     );
   });
 
@@ -231,7 +232,7 @@ describe("ExpectedImportPage", () => {
 
   it("filters to products ordered less than recommended and clears the filter", async () => {
     const { user } = await openExpectedImport();
-    const orderedLess = SAMPLE_EXPECTED_IMPORTS.filter((item) => item.orderedAmount < item.recommendedAmount);
+    const orderedLess = EXPECTED_IMPORT_FIXTURES.filter((item) => item.orderedAmount < item.recommendedAmount);
 
     await user.click(screen.getByRole("button", { name: "Filters" }));
     await user.click(screen.getByRole("checkbox", { name: "Ordered less than recommended" }));
@@ -245,7 +246,7 @@ describe("ExpectedImportPage", () => {
 
   it("turns a trend filter on when its number of years is picked, and filters by it", async () => {
     const { user } = await openExpectedImport();
-    const risingFiveYears = SAMPLE_EXPECTED_IMPORTS.filter((item) => countRisingYears(item.yearlyImports) >= 5);
+    const risingFiveYears = EXPECTED_IMPORT_FIXTURES.filter((item) => countRisingYears(item.yearlyImports) >= 5);
 
     await user.click(screen.getByRole("button", { name: "Filters" }));
     await user.selectOptions(screen.getByRole("combobox", { name: "Years of imports on an upward trend" }), "5");
@@ -272,14 +273,14 @@ describe("ExpectedImportPage", () => {
     expect(within(orderWindow).getByRole("button", { name: "Set order" })).toBeDisabled();
   });
 
-  it("moves by 1 unit with the arrow keys, and not below the amount received", async () => {
+  it("moves by 1 unit with the arrow keys, and not below the amount already ordered", async () => {
     const { user } = await openExpectedImport();
     const orderWindow = await openOrderWindow(user, FULLY_ARRIVED_ORDER.productName);
     const ruler = within(orderWindow).getByRole("slider", { name: "Amount ordered" });
 
     ruler.focus();
     await user.keyboard("{ArrowLeft}");
-    expect(ruler).toHaveAttribute("aria-valuetext", formatCount(FULLY_ARRIVED_ORDER.receivedAmount));
+    expect(ruler).toHaveAttribute("aria-valuetext", formatCount(FULLY_ARRIVED_ORDER.orderedAmount));
     expect(within(orderWindow).getByRole("button", { name: "Set order" })).toBeDisabled();
 
     await user.keyboard("{ArrowRight}{ArrowRight}");
@@ -320,7 +321,11 @@ describe("ExpectedImportPage", () => {
     expect(within(orderWindow).getByRole("button", { name: "Set order" })).toBeEnabled();
 
     await user.clear(field);
-    await user.type(field, "0");
+    await user.type(field, String(PARTLY_ARRIVED_ORDER.receivedAmount - 1));
+    expect(field).toHaveAccessibleDescription(
+      `The amount can't be lower than the amount received (${formatCount(PARTLY_ARRIVED_ORDER.receivedAmount)}).`,
+    );
+    expect(within(orderWindow).getByRole("button", { name: "Set order" })).toBeDisabled();
     await user.tab();
     expect(field).toHaveValue(formatCount(PARTLY_ARRIVED_ORDER.receivedAmount));
   });
@@ -352,24 +357,94 @@ describe("ExpectedImportPage", () => {
     );
   });
 
-  it("sets the amount ordered chosen on the ruler, reports it and keeps it after visiting another page", async () => {
+  it("shows why the list could not be loaded, and loads it again on Try again", async () => {
+    const { user } = await openExpectedImport();
+    const workingFetch = fetch;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ error: { message: "Database is down." } }), { status: 500 })),
+    );
+    await user.click(within(importSidebar()).getByRole("link", { name: "Deal Proposals" }));
+    await user.click(within(importSidebar()).getByRole("link", { name: "Expected Import" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Database is down.");
+
+    vi.stubGlobal("fetch", workingFetch);
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("table", { name: "Products you expect to import" })).toBeInTheDocument();
+  });
+
+  it("raises the amount ordered on the ruler, reports it and keeps it after visiting another page", async () => {
     const { user } = await openExpectedImport();
     const orderWindow = await openOrderWindow(user, PARTLY_ARRIVED_ORDER.productName);
     within(orderWindow).getByRole("slider", { name: "Amount ordered" }).focus();
-    await user.keyboard("{ArrowLeft}{ArrowLeft}{ArrowLeft}");
+    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}");
 
     await user.click(within(orderWindow).getByRole("button", { name: "Set order" }));
 
-    const newOrderedAmount = PARTLY_ARRIVED_ORDER.orderedAmount - 3;
+    const newOrderedAmount = PARTLY_ARRIVED_ORDER.orderedAmount + 3;
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(
-      screen.getByText(
+      await screen.findByText(
         `Amount ordered of ${PARTLY_ARRIVED_ORDER.productName} is now ${newOrderedAmount} (was ${PARTLY_ARRIVED_ORDER.orderedAmount}).`,
       ),
     ).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/orders/total",
+      expect.objectContaining({
+        method: "PUT",
+        body: JSON.stringify({ userId: TEST_COUNTRY.id, productId: PARTLY_ARRIVED_ORDER.productId, amount: newOrderedAmount }),
+      }),
+    );
 
-    await user.click(within(importSidebar()).getByRole("link", { name: "Purchases" }));
+    await user.click(within(importSidebar()).getByRole("link", { name: "Deal Proposals" }));
     await user.click(within(importSidebar()).getByRole("link", { name: "Expected Import" }));
     expect(cellsOf(PARTLY_ARRIVED_ORDER.productName)[1]).toHaveTextContent(new RegExp(`^${newOrderedAmount},`));
+  });
+
+  it("lowers the amount ordered down to the amount received", async () => {
+    const { user } = await openExpectedImport();
+    const orderWindow = await openOrderWindow(user, PARTLY_ARRIVED_ORDER.productName);
+    const field = within(orderWindow).getByRole("textbox", { name: "Amount ordered" });
+
+    await user.clear(field);
+    await user.type(field, String(PARTLY_ARRIVED_ORDER.receivedAmount));
+    await user.click(within(orderWindow).getByRole("button", { name: "Set order" }));
+
+    expect(
+      await screen.findByText(
+        `Amount ordered of ${PARTLY_ARRIVED_ORDER.productName} is now ${PARTLY_ARRIVED_ORDER.receivedAmount} (was ${PARTLY_ARRIVED_ORDER.orderedAmount}).`,
+      ),
+    ).toBeInTheDocument();
+    expect(cellsOf(PARTLY_ARRIVED_ORDER.productName)[1]).toHaveTextContent(
+      new RegExp(`^${PARTLY_ARRIVED_ORDER.receivedAmount},`),
+    );
+  });
+
+  it("reports the server's message when it refuses a lower amount", async () => {
+    const { user } = await openExpectedImport();
+    const workingFetch = fetch;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url, options) =>
+        String(url).endsWith("/orders/total")
+          ? new Response(JSON.stringify({ error: { message: "The amount ordered can't be lower than the amount received (9)." } }), {
+              status: 400,
+            })
+          : workingFetch(url, options),
+      ),
+    );
+    const orderWindow = await openOrderWindow(user, PARTLY_ARRIVED_ORDER.productName);
+    const field = within(orderWindow).getByRole("textbox", { name: "Amount ordered" });
+
+    await user.clear(field);
+    await user.type(field, String(PARTLY_ARRIVED_ORDER.receivedAmount));
+    await user.click(within(orderWindow).getByRole("button", { name: "Set order" }));
+
+    expect(
+      await screen.findByText(
+        `The amount ordered of ${PARTLY_ARRIVED_ORDER.productName} was not changed: The amount ordered can't be lower than the amount received (9).`,
+      ),
+    ).toBeInTheDocument();
   });
 });

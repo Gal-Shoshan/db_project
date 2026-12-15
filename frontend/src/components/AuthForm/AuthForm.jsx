@@ -1,5 +1,5 @@
 /**
- * @file Card that frames an account form: heading, fields, submit button, status message and footer link.
+ * @file Card that frames an account form: heading, fields, submit button, status message and an optional footer.
  */
 
 import Button from "@/components/Button/Button.jsx";
@@ -16,7 +16,7 @@ import styles from "./AuthForm.module.css";
  * @param {function(import("react").FormEvent<HTMLFormElement>): void} props.onSubmit - Called when the form is submitted.
  * @param {boolean} [props.noValidate=false] - Whether to skip the browser's built-in validation because the page validates the fields itself.
  * @param {string} [props.statusMessage] - Message announced after a submit, shown under the form.
- * @param {import("react").ReactNode} props.footer - Content under the form, usually a link to the other account page.
+ * @param {import("react").ReactNode} [props.footer] - Content under the form, if any.
  * @param {import("react").ReactNode} props.children - The form fields.
  * @returns {JSX.Element} The form card.
  */
@@ -41,7 +41,7 @@ export default function AuthForm({
         </Button>
       </form>
       <div role="status">{statusMessage && <p className={styles.status}>{statusMessage}</p>}</div>
-      <p className={styles.footer}>{footer}</p>
+      {footer && <p className={styles.footer}>{footer}</p>}
     </Card>
   );
 }

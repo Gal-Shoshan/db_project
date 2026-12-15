@@ -3,13 +3,14 @@
  */
 
 import AmountDialog from "@/components/AmountDialog/AmountDialog.jsx";
+import { getMinimumOfferedAmount } from "@/features/export-availability/exportAvailability.js";
 import { formatCount } from "@/utils/formatters.js";
 
 /**
  * Returns what the Set offer window shows for a product, or null when the window is closed.
  *
- * The ruler runs from the amount ordered, since an offer cannot be smaller
- * than what buyers already ordered, up to the available amount.
+ * The ruler runs from the ordered amount, which approved deals closed, up to
+ * the available amount.
  *
  * @param {import("@/features/export-availability/exportAvailability.js").ExportAvailability | null} item - The product.
  * @returns {import("@/components/AmountDialog/AmountDialog.jsx").AmountRequest | null} The window's request.
@@ -18,16 +19,23 @@ function toOfferRequest(item) {
   if (item === null) {
     return null;
   }
+  const minAmount = getMinimumOfferedAmount(item);
   return {
     key: item.id,
     productName: item.productName,
     facts: [
       { label: "Available amount", amount: item.availableAmount },
+      { label: "Recommended amount", amount: item.recommendedAmount },
       { label: "Ordered amount", amount: item.orderedAmount },
     ],
     currentAmount: item.offeredAmount,
-    range: { min: item.orderedAmount, max: item.availableAmount, scale: "linear" },
-    hint: `From the amount ordered (${formatCount(item.orderedAmount)}) up to the available amount (${formatCount(item.availableAmount)}).`,
+    range: {
+      min: minAmount,
+      max: Math.max(item.offeredAmount, item.availableAmount),
+      scale: "linear",
+      belowMinMessage: `The amount can't be lower than the ordered amount (${formatCount(minAmount)}).`,
+    },
+    hint: `From the ordered amount (${formatCount(minAmount)}) up to the available amount (${formatCount(item.availableAmount)}).`,
   };
 }
 

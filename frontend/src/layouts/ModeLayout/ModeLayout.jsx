@@ -15,10 +15,9 @@ import styles from "./ModeLayout.module.css";
  *
  * @param {object} props - Layout props.
  * @param {string} props.modeValue - Value of the mode, for example "sell".
- * @param {string} [props.contentClassName] - Extra class names for the page area, for example to leave room for a floating window.
  * @returns {JSX.Element} The mode layout, or a redirect to the mode's first option.
  */
-export default function ModeLayout({ modeValue, contentClassName }) {
+export default function ModeLayout({ modeValue }) {
   const mode = getMode(modeValue);
   const hasOptions = mode.options.length > 0;
   const isModeRoot = useMatch(mode.path) !== null;
@@ -30,7 +29,7 @@ export default function ModeLayout({ modeValue, contentClassName }) {
   return (
     <div className={styles.layout}>
       {hasOptions && <SideNav title={mode.label} label={`${mode.label} options`} items={mode.options} />}
-      <div className={[styles.content, contentClassName].filter(Boolean).join(" ")}>
+      <div className={styles.content}>
         <Outlet />
       </div>
     </div>

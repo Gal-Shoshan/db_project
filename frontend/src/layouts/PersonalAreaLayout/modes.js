@@ -17,8 +17,8 @@ export const MODES = Object.freeze([
     label: "Export",
     path: ROUTES.sell,
     options: [
-      { label: "Orders", path: ROUTES.sellOrders },
       { label: "Export Availability", path: ROUTES.sellExportAvailability },
+      { label: "Deal Proposals", path: ROUTES.sellDealProposals },
     ],
   },
   {
@@ -27,8 +27,7 @@ export const MODES = Object.freeze([
     path: ROUTES.buy,
     options: [
       { label: "Expected Import", path: ROUTES.buyExpectedImport },
-      { label: "Pending Orders", path: ROUTES.buyPendingOrders },
-      { label: "Purchases", path: ROUTES.buyPurchases },
+      { label: "Deal Proposals", path: ROUTES.buyDealProposals },
     ],
   },
 ]);
@@ -52,7 +51,7 @@ export function getMode(value) {
 }
 
 /**
- * Returns the mode whose pages contain the given URL path, or null outside every mode (for example on the profile page).
+ * Returns the mode whose pages contain the given URL path, or null outside every mode.
  *
  * @param {string} pathname - Current URL path.
  * @returns {{value: string, label: string, path: string, options: ReadonlyArray<{label: string, path: string}>} | null} The current mode.

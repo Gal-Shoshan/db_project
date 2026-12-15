@@ -3,15 +3,15 @@
  */
 
 import AmountDialog from "@/components/AmountDialog/AmountDialog.jsx";
-import { MAX_ORDERED_AMOUNT } from "@/features/expected-imports/expectedImports.js";
+import { MAX_ORDERED_AMOUNT, getMinimumOrderedAmount } from "@/features/expected-imports/expectedImports.js";
 import { formatCount } from "@/utils/formatters.js";
 
 /**
  * Returns what the Set order window shows for an expected import, or null when the window is closed.
  *
- * The ruler runs from the amount received, since an order cannot be smaller
- * than what already arrived, up to MAX_ORDERED_AMOUNT. It is logarithmic, so
- * small and very large amounts can both be reached by dragging.
+ * The ruler runs from the amount received, which approved deals closed, up
+ * to MAX_ORDERED_AMOUNT. It is logarithmic, so small and very large amounts
+ * can both be reached by dragging.
  *
  * @param {import("@/features/expected-imports/expectedImports.js").ExpectedImport | null} expectedImport - The expected import.
  * @returns {import("@/components/AmountDialog/AmountDialog.jsx").AmountRequest | null} The window's request.
@@ -20,6 +20,7 @@ function toOrderRequest(expectedImport) {
   if (expectedImport === null) {
     return null;
   }
+  const minAmount = getMinimumOrderedAmount(expectedImport);
   return {
     key: expectedImport.id,
     productName: expectedImport.productName,
@@ -28,8 +29,13 @@ function toOrderRequest(expectedImport) {
       { label: "Amount received", amount: expectedImport.receivedAmount },
     ],
     currentAmount: expectedImport.orderedAmount,
-    range: { min: expectedImport.receivedAmount, max: MAX_ORDERED_AMOUNT, scale: "log" },
-    hint: `From the amount received (${formatCount(expectedImport.receivedAmount)}) up to ${formatCount(MAX_ORDERED_AMOUNT)}.`,
+    range: {
+      min: minAmount,
+      max: MAX_ORDERED_AMOUNT,
+      scale: "log",
+      belowMinMessage: `The amount can't be lower than the amount received (${formatCount(minAmount)}).`,
+    },
+    hint: `From the amount received (${formatCount(minAmount)}) up to ${formatCount(MAX_ORDERED_AMOUNT)}.`,
   };
 }
 

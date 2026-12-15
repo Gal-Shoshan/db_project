@@ -19,6 +19,7 @@ const LINEAR_INNER_MARKS = 3;
  * @property {number} min - Smallest amount, from 0.
  * @property {number} max - Largest amount, at least min.
  * @property {"linear" | "log"} scale - How amounts are spaced along the ruler.
+ * @property {string} [belowMinMessage] - Error for a typed amount below min, in place of the general range error.
  */
 
 /**
@@ -133,6 +134,9 @@ export const describeRange = ({ min, max }) =>
  */
 export function parseTypedAmount(digits, range) {
   const amount = Number(digits);
+  if (digits !== "" && amount < range.min && range.belowMinMessage) {
+    return { amount: null, error: range.belowMinMessage };
+  }
   const isInRange = digits !== "" && amount >= range.min && amount <= range.max;
   return isInRange ? { amount, error: null } : { amount: null, error: describeRange(range) };
 }

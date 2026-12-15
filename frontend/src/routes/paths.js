@@ -5,19 +5,16 @@
 /**
  * Path of each page.
  *
- * @type {Readonly<Record<"home" | "signIn" | "signUp" | "personalArea" | "sell" | "sellOrders" | "sellExportAvailability" | "buy" | "buyExpectedImport" | "buyPendingOrders" | "buyPurchases" | "profile", string>>}
+ * @type {Readonly<Record<"home" | "signIn" | "personalArea" | "sell" | "sellExportAvailability" | "sellDealProposals" | "buy" | "buyExpectedImport" | "buyDealProposals", string>>}
  */
 export const ROUTES = Object.freeze({
   home: "/",
   signIn: "/sign-in",
-  signUp: "/sign-up",
   personalArea: "/personal-area",
   sell: "/personal-area/sell",
-  sellOrders: "/personal-area/sell/orders",
   sellExportAvailability: "/personal-area/sell/export-availability",
+  sellDealProposals: "/personal-area/sell/deal-proposals",
   buy: "/personal-area/buy",
   buyExpectedImport: "/personal-area/buy/expected-import",
-  buyPendingOrders: "/personal-area/buy/pending-orders",
-  buyPurchases: "/personal-area/buy/purchases",
-  profile: "/personal-area/profile",
+  buyDealProposals: "/personal-area/buy/deal-proposals",
 });

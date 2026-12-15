@@ -1,0 +1,27 @@
+{
+  "name": "db-project-server-api",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Express server that matches import orders with export offers of the same product and proposes deals for both sides to approve.",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": "^22.22.0 || ^24.0.0 || >=26.0.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "dev": "node --env-file-if-exists=.env --watch src/index.js",
+    "lint": "eslint .",
+    "test": "node --env-file-if-exists=.env --test --test-concurrency=1",
+    "test:watch": "node --env-file-if-exists=.env --test --test-concurrency=1 --watch"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mysql2": "^3.27.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
+  }
+}

@@ -27,7 +27,7 @@ describe("App routing", () => {
     expect(document.title).toBe("Sign in | DB Project");
   });
 
-  it("shows no sign-in or sign-up buttons in the home page itself, only in the top bar", () => {
+  it("shows no sign-in button in the home page itself, only in the top bar", () => {
     renderApp(ROUTES.home);
     const main = screen.getByRole("main");
 
@@ -35,17 +35,21 @@ describe("App routing", () => {
     expect(within(main).queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("moves from home to sign up, then to sign in, then back to sign up", async () => {
+  it("has no sign-up page, link or text anywhere in the public pages", async () => {
     const { user } = renderApp(ROUTES.home);
+    const navigation = screen.getByRole("navigation", { name: "Main" });
 
-    await user.click(within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Sign up" }));
-    expect(pageHeading()).toHaveTextContent("Create an account");
+    expect(within(navigation).getAllByRole("link").map((link) => link.textContent)).toEqual(["DB Project", "Sign in"]);
+    expect(document.body).not.toHaveTextContent(/sign.?up|create (an|one|account)|register/i);
 
-    await user.click(within(screen.getByText(/already have an account/i)).getByRole("link", { name: "Sign in" }));
+    await user.click(within(navigation).getByRole("link", { name: "Sign in" }));
     expect(pageHeading()).toHaveTextContent("Sign in");
+    expect(document.body).not.toHaveTextContent(/sign.?up|have an account|register/i);
+  });
 
-    await user.click(within(screen.getByText(/have an account\?/i)).getByRole("link", { name: "Sign up" }));
-    expect(pageHeading()).toHaveTextContent("Create an account");
+  it("shows the not-found page at the old sign-up path", () => {
+    renderApp("/sign-up");
+    expect(pageHeading()).toHaveTextContent("Page not found");
   });
 
   it("opens each page from the navigation bar and marks the current one", async () => {

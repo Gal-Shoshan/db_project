@@ -1,11 +1,12 @@
 /**
- * @file Tests for the expected import rules, the list filters and sort orders, the list state in the URL, and the sample data.
+ * @file Tests for the expected import rules, the list filters and sort orders, the list state in the URL, and the test fixtures.
  */
 
 import { describe, expect, it } from "vitest";
 import {
   getAmountLeftOfOrder,
   getAmountLeftToRecommended,
+  getMinimumOrderedAmount,
   MAX_ORDERED_AMOUNT,
   withOrderedAmount,
 } from "./expectedImports.js";
@@ -27,8 +28,8 @@ import {
   UPWARD_TREND_FILTER,
 } from "@/features/trade-lists/tradeListSearch.js";
 import { countFallingYears, countRisingYears, isLastYearAboveAverage } from "@/utils/yearlyTrends.js";
-import { HISTORY_YEARS } from "@/utils/sampleYearlyAmounts.js";
-import { SAMPLE_EXPECTED_IMPORTS } from "./sampleExpectedImports.js";
+import { HISTORY_YEARS } from "@/test/fixtures/yearlyAmounts.js";
+import { EXPECTED_IMPORT_FIXTURES } from "@/test/fixtures/expectedImports.js";
 import { filterExpectedImports, sortExpectedImports } from "./searchExpectedImports.js";
 
 /**
@@ -78,11 +79,19 @@ describe("expected import amounts", () => {
     expect(getAmountLeftOfOrder(CHAIR)).toBe(65);
   });
 
-  it("sets the amount ordered without changing the original, kept from the amount received up to 10 million", () => {
+  it("sets the amount ordered without changing the original, down to the amount received and up to 10 million", () => {
     expect(withOrderedAmount(LAMP, 75).orderedAmount).toBe(75);
     expect(LAMP.orderedAmount).toBe(40);
+    expect(withOrderedAmount(LAMP, 25).orderedAmount).toBe(25);
     expect(withOrderedAmount(LAMP, 3).orderedAmount).toBe(LAMP.receivedAmount);
     expect(withOrderedAmount(LAMP, MAX_ORDERED_AMOUNT + 1).orderedAmount).toBe(MAX_ORDERED_AMOUNT);
+  });
+
+  it("never lowers an amount ordered that is already below the amount received", () => {
+    const overReceived = expectedImportOf("EI9", "Rug", [10, 20, 30], []);
+
+    expect(getMinimumOrderedAmount(overReceived)).toBe(20);
+    expect(getMinimumOrderedAmount(LAMP)).toBe(10);
   });
 });
 
@@ -151,35 +160,35 @@ describe("expected import list query", () => {
   });
 });
 
-describe("SAMPLE_EXPECTED_IMPORTS", () => {
+describe("EXPECTED_IMPORT_FIXTURES", () => {
   it("has unique codes and product names, and never more received than ordered", () => {
-    expect(new Set(SAMPLE_EXPECTED_IMPORTS.map((item) => item.id)).size).toBe(SAMPLE_EXPECTED_IMPORTS.length);
-    expect(new Set(SAMPLE_EXPECTED_IMPORTS.map((item) => item.productName)).size).toBe(SAMPLE_EXPECTED_IMPORTS.length);
-    SAMPLE_EXPECTED_IMPORTS.forEach((item) => expect(item.receivedAmount).toBeLessThanOrEqual(item.orderedAmount));
+    expect(new Set(EXPECTED_IMPORT_FIXTURES.map((item) => item.id)).size).toBe(EXPECTED_IMPORT_FIXTURES.length);
+    expect(new Set(EXPECTED_IMPORT_FIXTURES.map((item) => item.productName)).size).toBe(EXPECTED_IMPORT_FIXTURES.length);
+    EXPECTED_IMPORT_FIXTURES.forEach((item) => expect(item.receivedAmount).toBeLessThanOrEqual(item.orderedAmount));
   });
 
   it("has a full history of positive whole amounts for every product", () => {
-    SAMPLE_EXPECTED_IMPORTS.forEach((item) => {
+    EXPECTED_IMPORT_FIXTURES.forEach((item) => {
       expect(item.yearlyImports).toHaveLength(HISTORY_YEARS);
       item.yearlyImports.forEach((amount) => expect(Number.isInteger(amount) && amount > 0).toBe(true));
     });
   });
 
   it("covers rising and falling imports over 1 to 10 years, and both sides of the average", () => {
-    const risingYears = SAMPLE_EXPECTED_IMPORTS.map((item) => countRisingYears(item.yearlyImports));
-    const fallingYears = SAMPLE_EXPECTED_IMPORTS.map((item) => countFallingYears(item.yearlyImports));
+    const risingYears = EXPECTED_IMPORT_FIXTURES.map((item) => countRisingYears(item.yearlyImports));
+    const fallingYears = EXPECTED_IMPORT_FIXTURES.map((item) => countFallingYears(item.yearlyImports));
     expect(risingYears).toContain(1);
     expect(risingYears).toContain(MAX_TREND_YEARS);
     expect(fallingYears).toContain(1);
     expect(fallingYears).toContain(MAX_TREND_YEARS);
-    const aboveAverage = SAMPLE_EXPECTED_IMPORTS.filter((item) => isLastYearAboveAverage(item.yearlyImports));
+    const aboveAverage = EXPECTED_IMPORT_FIXTURES.filter((item) => isLastYearAboveAverage(item.yearlyImports));
     expect(aboveAverage.length).toBeGreaterThan(0);
-    expect(aboveAverage.length).toBeLessThan(SAMPLE_EXPECTED_IMPORTS.length);
+    expect(aboveAverage.length).toBeLessThan(EXPECTED_IMPORT_FIXTURES.length);
   });
 
   it("covers ordering less and more than recommended, and more received than recommended", () => {
-    expect(SAMPLE_EXPECTED_IMPORTS.some((item) => item.orderedAmount < item.recommendedAmount)).toBe(true);
-    expect(SAMPLE_EXPECTED_IMPORTS.some((item) => item.orderedAmount > item.recommendedAmount)).toBe(true);
-    expect(SAMPLE_EXPECTED_IMPORTS.some((item) => item.receivedAmount > item.recommendedAmount)).toBe(true);
+    expect(EXPECTED_IMPORT_FIXTURES.some((item) => item.orderedAmount < item.recommendedAmount)).toBe(true);
+    expect(EXPECTED_IMPORT_FIXTURES.some((item) => item.orderedAmount > item.recommendedAmount)).toBe(true);
+    expect(EXPECTED_IMPORT_FIXTURES.some((item) => item.receivedAmount > item.recommendedAmount)).toBe(true);
   });
 });

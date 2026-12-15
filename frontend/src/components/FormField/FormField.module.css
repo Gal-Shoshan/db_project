@@ -32,6 +32,45 @@
   border-color: var(--color-danger);
 }
 
+.passwordBox {
+  position: relative;
+  display: flex;
+}
+
+.passwordInput {
+  flex: 1;
+  min-width: 0;
+  padding-right: calc(var(--control-height) + var(--space-1));
+}
+
+.toggle {
+  position: absolute;
+  top: 50%;
+  right: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--control-height) - 8px);
+  height: calc(var(--control-height) - 8px);
+  padding: 0;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.toggle:hover {
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+.toggle:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 0;
+}
+
 .hint {
   font-size: 0.875rem;
   color: var(--color-text-muted);

@@ -1,5 +1,5 @@
 /**
- * @file Tests for the personal area: entry only through sign-in, the top bar, the modes and their sidebars, the profile and logging out.
+ * @file Tests for the personal area: entry only with a session, the top bar, the modes and their sidebars, the profile window, logging out, and the session on public pages.
  */
 
 import { render, screen, within } from "@testing-library/react";
@@ -8,8 +8,9 @@ import { MemoryRouter, useNavigate } from "react-router";
 import { describe, expect, it } from "vitest";
 import App from "@/App.jsx";
 import { ROUTES } from "@/routes/paths.js";
+import { TEST_COUNTRY } from "@/test/fakeServerApi.js";
 import { renderApp } from "@/test/renderApp.jsx";
-import { TEST_EMAIL, signInThroughForm } from "@/test/signInThroughForm.js";
+import { signInThroughForm } from "@/test/signInThroughForm.js";
 
 /**
  * Returns the main heading of the current page.
@@ -65,17 +66,17 @@ function HistoryButtons() {
 }
 
 describe("Personal area", () => {
-  it("opens on the Export mode's Orders option after signing in", async () => {
+  it("opens on the Export mode's Export Availability option after signing in", async () => {
     await renderSignedIn();
-    expect(pageHeading()).toHaveTextContent("Orders");
+    expect(pageHeading()).toHaveTextContent("Export Availability");
     expect(within(personalAreaBar()).getByRole("radio", { name: "Export" })).toBeChecked();
   });
 
-  it("shows the Export options in a sidebar, with Orders selected", async () => {
+  it("shows the Export options in a sidebar, with Export Availability selected", async () => {
     await renderSignedIn();
     const sidebar = screen.getByRole("navigation", { name: "Export options" });
-    expect(within(sidebar).getAllByRole("link").map((link) => link.textContent)).toEqual(["Orders", "Export Availability"]);
-    expect(within(sidebar).getByRole("link", { name: "Orders" })).toHaveAttribute("aria-current", "page");
+    expect(within(sidebar).getAllByRole("link").map((link) => link.textContent)).toEqual(["Export Availability", "Deal Proposals"]);
+    expect(within(sidebar).getByRole("link", { name: "Export Availability" })).toHaveAttribute("aria-current", "page");
   });
 
   it("shows the Import options in a sidebar, with Expected Import selected", async () => {
@@ -87,8 +88,7 @@ describe("Personal area", () => {
     const sidebar = screen.getByRole("navigation", { name: "Import options" });
     expect(within(sidebar).getAllByRole("link").map((link) => link.textContent)).toEqual([
       "Expected Import",
-      "Pending Orders",
-      "Purchases",
+      "Deal Proposals",
     ]);
     expect(within(sidebar).getByRole("link", { name: "Expected Import" })).toHaveAttribute("aria-current", "page");
     expect(screen.queryByRole("navigation", { name: "Export options" })).not.toBeInTheDocument();
@@ -103,21 +103,22 @@ describe("Personal area", () => {
   });
 
   it("cannot be opened by URL without signing in", () => {
-    renderApp(ROUTES.sellOrders);
+    renderApp(ROUTES.sellExportAvailability);
     expect(pageHeading()).toHaveTextContent("Sign in");
   });
 
-  it("does not let the profile be opened by URL without signing in", () => {
-    renderApp(ROUTES.profile);
-    expect(pageHeading()).toHaveTextContent("Sign in");
+  it("has no profile page at the old profile path", () => {
+    renderApp("/personal-area/profile");
+    expect(pageHeading()).toHaveTextContent("Page not found");
   });
 
-  it("puts the mode, the profile link and the log-out button in the top bar, and nothing that leads home", async () => {
+  it("puts the mode, the Profile button and the log-out button in the top bar, and no links", async () => {
     await renderSignedIn();
     const bar = personalAreaBar();
 
     expect(within(bar).getByRole("radiogroup", { name: "Mode" })).toBeInTheDocument();
-    expect(within(bar).getAllByRole("link").map((link) => link.textContent)).toEqual(["View profile"]);
+    expect(within(bar).queryAllByRole("link")).toEqual([]);
+    expect(within(bar).getByRole("button", { name: "Profile" })).toBeInTheDocument();
     expect(within(bar).getByRole("button", { name: "Log out" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Main" })).not.toBeInTheDocument();
     const linkTargets = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
@@ -125,20 +126,15 @@ describe("Personal area", () => {
     expect(linkTargets).not.toContain(ROUTES.personalArea);
   });
 
-  it("shows the profile with no mode selected, and returns to a mode from the top bar", async () => {
+  it("opens the profile window over the current page, which stays open behind it", async () => {
     const { user } = await renderSignedIn();
     const bar = personalAreaBar();
 
-    await user.click(within(bar).getByRole("link", { name: "View profile" }));
-    expect(pageHeading()).toHaveTextContent("Profile");
-    expect(screen.getByText(TEST_EMAIL)).toBeInTheDocument();
-    expect(within(bar).getByRole("link", { name: "View profile" })).toHaveAttribute("aria-current", "page");
-    within(bar)
-      .getAllByRole("radio")
-      .forEach((radio) => expect(radio).not.toBeChecked());
+    await user.click(within(bar).getByRole("button", { name: "Profile" }));
 
-    await chooseMode(user, "Import");
-    expect(pageHeading()).toHaveTextContent("Expected Import");
+    expect(screen.getByRole("dialog", { name: TEST_COUNTRY.name })).toBeInTheDocument();
+    expect(pageHeading()).toHaveTextContent("Export Availability");
+    expect(within(bar).getByRole("radio", { name: "Export" })).toBeChecked();
   });
 
   it("logs out to the sign-in page", async () => {
@@ -150,7 +146,7 @@ describe("Personal area", () => {
     expect(screen.queryByRole("navigation", { name: "Personal area" })).not.toBeInTheDocument();
   });
 
-  it("ends the session when the browser goes back to a public page", async () => {
+  it("keeps the session on public pages, and sends a signed-in user from Sign in to the personal area", async () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={[ROUTES.home, ROUTES.signIn]} initialIndex={1}>
@@ -159,12 +155,33 @@ describe("Personal area", () => {
       </MemoryRouter>,
     );
     await signInThroughForm(user);
-    expect(pageHeading()).toHaveTextContent("Orders");
+    expect(pageHeading()).toHaveTextContent("Export Availability");
 
     await user.click(screen.getByRole("button", { name: "History back" }));
     expect(pageHeading()).toHaveTextContent("Welcome to DB Project");
+    const mainBar = screen.getByRole("navigation", { name: "Main" });
+    expect(within(mainBar).getByRole("link", { name: "Personal area" })).toBeInTheDocument();
+    expect(within(mainBar).getByRole("button", { name: "Log out" })).toBeInTheDocument();
+    expect(within(mainBar).queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "History forward" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Export Availability" })).toBeInTheDocument();
+  });
+
+  it("logs out from the public top bar", async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={[ROUTES.home, ROUTES.signIn]} initialIndex={1}>
+        <App />
+        <HistoryButtons />
+      </MemoryRouter>,
+    );
+    await signInThroughForm(user);
+    await user.click(screen.getByRole("button", { name: "History back" }));
+
+    await user.click(within(screen.getByRole("navigation", { name: "Main" })).getByRole("button", { name: "Log out" }));
+
     expect(pageHeading()).toHaveTextContent("Sign in");
+    expect(within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Sign in" })).toBeInTheDocument();
   });
 });

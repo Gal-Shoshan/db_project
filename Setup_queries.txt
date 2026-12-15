@@ -1,4 +1,4 @@
-CREATE SCHEMA `DBWorkshop`;
+CREATE SCHEMA IF NOT EXISTS `DBWorkshop`;
 
 CREATE TABLE `DBWorkshop`.`Countries` (
   `CountryID` INT NOT NULL,

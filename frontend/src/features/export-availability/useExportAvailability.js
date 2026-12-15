@@ -10,7 +10,11 @@ import { ExportAvailabilityContext } from "./ExportAvailabilityContext.js";
  *
  * @typedef {object} ExportAvailabilityState
  * @property {ReadonlyArray<import("./exportAvailability.js").ExportAvailability>} items - The products.
- * @property {function(string, number): void} setOfferedAmount - Sets the amount offered of the product with the given code.
+ * @property {boolean} hasData - Whether a load has ended with data.
+ * @property {"loading" | "ready" | "failed"} status - State of the last load.
+ * @property {string | null} errorMessage - Why the last load failed.
+ * @property {function(): Promise<void>} reload - Loads the list from the server again.
+ * @property {function(import("./exportAvailability.js").ExportAvailability, number): Promise<number>} setOfferedAmount - Offers more of the product and reloads; resolves to the new amount offered.
  */
 
 /**

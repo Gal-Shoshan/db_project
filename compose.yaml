@@ -1,9 +1,50 @@
 services:
+  db:
+    image: mysql:8.4
+    command: ["--secure-file-priv="]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: DBWorkshop
+      MYSQL_USER: ${DB_USER:?Set DB_USER in .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      - "${DB_HOST_PORT:-3307}:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./tables:/csv/tables:ro
+      - ./Setup_queries.txt:/docker-entrypoint-initdb.d/1_schema.sql:ro
+      - ./tables/trade_offer_queue.sql:/docker-entrypoint-initdb.d/2_trade_offer_queue.sql:ro
+      - ./tables/trade_proposal.sql:/docker-entrypoint-initdb.d/3_trade_proposal.sql:ro
+      - ./server_api/migrations/load_tables.sql:/docker-entrypoint-initdb.d/4_load_tables.sql:ro
+      - ./tables/country_password.sql:/docker-entrypoint-initdb.d/5_country_password.sql:ro
+      - ./tables/rejected_trade_pair.sql:/docker-entrypoint-initdb.d/6_rejected_trade_pair.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+  server_api:
+    build: ./server_api
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: DBWorkshop
+      DB_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"
+      DB_USER: ${DB_USER:?Set DB_USER in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
   frontend:
     build: ./frontend
     ports:
       - "8080:80"
-  matcher_api:
-    build: ./matcher_api
-    ports:
-      - "3000:3000"
+    depends_on:
+      - server_api
+
+volumes:
+  db_data:

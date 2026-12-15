@@ -1,0 +1,13 @@
+.flag {
+  display: inline-block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+}
+
+.placeholder {
+  background: var(--color-bg);
+}

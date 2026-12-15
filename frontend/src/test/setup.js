@@ -1,10 +1,12 @@
 /**
- * @file Vitest setup: adds the jest-dom matchers, stands in for the dialog methods jsdom lacks, and unmounts rendered components after each test.
+ * @file Vitest setup: adds the jest-dom matchers, stands in for the dialog methods jsdom lacks, answers fetch with a fake server_api, and cleans up after each test, including the session token and browser storage.
  */
 
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
+import { clearSessionToken } from "@/api/serverApi.js";
+import { installFakeServerApi } from "./fakeServerApi.js";
 
 /**
  * Opens the dialog; stands in for the browser's showModal, which jsdom does not implement.
@@ -31,6 +33,14 @@ function close() {
 HTMLDialogElement.prototype.showModal ??= showModal;
 HTMLDialogElement.prototype.close ??= close;
 
+beforeEach(() => {
+  installFakeServerApi();
+});
+
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
+  clearSessionToken();
+  window.localStorage.clear();
+  window.sessionStorage.clear();
 });

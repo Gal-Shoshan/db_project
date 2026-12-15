@@ -1,0 +1,120 @@
+.scroller {
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--color-chart-grid);
+}
+
+.table thead th {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  border-bottom-color: var(--color-border);
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child th,
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr:hover {
+  background: var(--color-chart-hover);
+}
+
+.product {
+  font-weight: 500;
+}
+
+.table .number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table .actionCell {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.status {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.pending-your-side {
+  color: var(--color-info-text);
+  background: var(--color-info-bg);
+  border-color: var(--color-primary);
+}
+
+.fulfilled {
+  color: var(--color-delta-up);
+  border-color: var(--color-delta-up);
+}
+
+.confirmButton {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.confirmButton:hover:enabled {
+  border-color: var(--color-primary);
+}
+
+.actions {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+.rejectButton {
+  color: var(--color-danger);
+}
+
+.rejectButton:hover:enabled {
+  border-color: var(--color-danger);
+}
+
+.confirmButton:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+@media (max-width: 560px) {
+  .table {
+    font-size: 0.875rem;
+  }
+
+  .table th,
+  .table td {
+    padding: var(--space-2) var(--space-3);
+  }
+}

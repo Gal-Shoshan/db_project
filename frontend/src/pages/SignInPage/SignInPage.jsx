@@ -1,52 +1,102 @@
 /**
- * @file Sign-in page: email and password form that opens the personal area.
+ * @file Sign-in page: country and password form that the server checks before opening the personal area.
  */
 
-import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import { Navigate, useLocation, useNavigate } from "react-router";
+import { fetchCountries, signInCountry } from "@/api/serverApi.js";
 import { useAuth } from "@/auth/useAuth.js";
 import AuthForm from "@/components/AuthForm/AuthForm.jsx";
+import ComboBox from "@/components/ComboBox/ComboBox.jsx";
 import FormField from "@/components/FormField/FormField.jsx";
 import { APP_NAME } from "@/constants/app.js";
+import { COOKIE_CONSENT } from "@/features/cookie-consent/cookieConsent.js";
+import { useCookieConsent } from "@/features/cookie-consent/useCookieConsent.js";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle.js";
-import { useFormFields } from "@/hooks/useFormFields.js";
+import { LOAD_STATUSES, useServerData } from "@/hooks/useServerData.js";
 import { ROUTES } from "@/routes/paths.js";
-import { validateSignIn } from "./validateSignIn.js";
+import { findCountryByName, validateSignIn } from "./validateSignIn.js";
 
-const INITIAL_VALUES = { email: "", password: "" };
+const SIGNING_IN_MESSAGE = "Signing in…";
 
 /**
- * Renders the sign-in form and a link to the sign-up page.
+ * Renders the sign-in form: a country picked from the list and its password.
  *
- * When both fields are filled in, submitting starts a local session and opens
- * the personal area. Nothing is sent to a server yet, so any email and
- * password are accepted.
+ * The country list comes from the server and narrows to the countries whose
+ * name starts with the typed text. When both fields are valid, the server
+ * checks the password; a right one starts a session for the country and
+ * opens the personal area, and a wrong one is reported under the form.
  *
- * @returns {JSX.Element} The sign-in page.
+ * The session token goes in a cookie only when the user accepted cookies.
+ * A user who is already signed in is sent to the personal area. After an
+ * expired session, the page opens with the message it was given.
+ *
+ * @returns {JSX.Element | null} The sign-in page, a redirect, or nothing while the session is being restored.
  */
 export default function SignInPage() {
   useDocumentTitle("Sign in");
-  const [values, handleChange] = useFormFields(INITIAL_VALUES);
+  const [countryText, setCountryText] = useState("");
+  const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
-  const { signIn } = useAuth();
+  const location = useLocation();
+  const [statusMessage, setStatusMessage] = useState(location.state?.notice ?? "");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { user, isRestoring, signIn } = useAuth();
+  const { consent } = useCookieConsent();
   const navigate = useNavigate();
+  const countries = useServerData(fetchCountries);
+  const { reload: loadCountries } = countries;
+
+  useEffect(() => {
+    loadCountries();
+  }, [loadCountries]);
+
+  const countryList = countries.data ?? [];
+  const countryHint = {
+    [LOAD_STATUSES.LOADING]: "Loading the countries…",
+    [LOAD_STATUSES.FAILED]: `The countries could not be loaded: ${countries.errorMessage}`,
+    [LOAD_STATUSES.READY]: "The country you import and export for. Type its first letters, then pick it from the list.",
+  }[countries.status];
 
   /**
-   * Shows an error under each empty field, or signs in and opens the personal area.
+   * Shows an error under each invalid field, or asks the server to check the password and opens the personal area.
    *
    * @param {import("react").FormEvent<HTMLFormElement>} event - Submit event of the form.
+   * @returns {Promise<void>}
    */
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    const formErrors = validateSignIn(values);
-    setErrors(formErrors);
-    const isValid = Object.keys(formErrors).length === 0;
-    if (!isValid) {
+    if (isSubmitting) {
       return;
     }
-    signIn(values.email.trim());
-    navigate(ROUTES.personalArea, { replace: true });
+    const formErrors = validateSignIn({ countryText, password }, countryList);
+    setErrors(formErrors);
+    setStatusMessage("");
+    if (Object.keys(formErrors).length > 0) {
+      return;
+    }
+    setIsSubmitting(true);
+    setStatusMessage(SIGNING_IN_MESSAGE);
+    try {
+      const country = await signInCountry({
+        countryId: findCountryByName(countryList, countryText).id,
+        password,
+        useCookie: consent === COOKIE_CONSENT.ACCEPTED,
+      });
+      signIn(country);
+      navigate(ROUTES.personalArea, { replace: true });
+    } catch (error) {
+      setStatusMessage(error.message);
+      setIsSubmitting(false);
+    }
   };
+
+  if (isRestoring) {
+    return null;
+  }
+  if (user) {
+    return <Navigate to={ROUTES.personalArea} replace />;
+  }
 
   return (
     <AuthForm
@@ -55,21 +105,17 @@ export default function SignInPage() {
       submitLabel="Sign in"
       onSubmit={handleSubmit}
       noValidate
-      footer={
-        <>
-          Don&apos;t have an account? <Link to={ROUTES.signUp}>Sign up</Link>
-        </>
-      }
+      statusMessage={statusMessage}
     >
-      <FormField
-        label="Email"
-        name="email"
-        type="email"
-        autoComplete="email"
-        required
-        error={errors.email}
-        value={values.email}
-        onChange={handleChange}
+      <ComboBox
+        label="Country"
+        name="country"
+        options={countryList.map((country) => country.name)}
+        value={countryText}
+        onValueChange={setCountryText}
+        emptyMessage="No country starts with that text."
+        hint={countryHint}
+        error={errors.country}
       />
       <FormField
         label="Password"
@@ -78,8 +124,8 @@ export default function SignInPage() {
         autoComplete="current-password"
         required
         error={errors.password}
-        value={values.password}
-        onChange={handleChange}
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
       />
     </AuthForm>
   );

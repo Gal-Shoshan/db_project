@@ -11,11 +11,12 @@ export const MAX_ORDERED_AMOUNT = 10_000_000;
  * A product the user expects to import, with how much is recommended, ordered and received.
  *
  * @typedef {object} ExpectedImport
- * @property {string} id - Unique code, for example "EI001".
+ * @property {string} id - Unique code; the server uses the product id.
+ * @property {string} productId - Product to order.
  * @property {string} productName - Name of the product.
- * @property {number} recommendedAmount - Units the user should import.
- * @property {number} orderedAmount - Units already ordered.
- * @property {number} receivedAmount - Units already received.
+ * @property {number} recommendedAmount - Units the user should import: the yearly average of past imports.
+ * @property {number} orderedAmount - Units already ordered and not cancelled.
+ * @property {number} receivedAmount - Units already received: deals both sides approved.
  * @property {ReadonlyArray<number>} yearlyImports - Units imported in each past year, oldest first; the last entry is last year.
  */
 
@@ -40,13 +41,26 @@ export function getAmountLeftOfOrder(expectedImport) {
 }
 
 /**
- * Returns the expected import with a new amount ordered, kept from the amount received up to MAX_ORDERED_AMOUNT.
+ * Returns the lowest amount ordered that can be set: the amount received, which approved deals closed.
+ *
+ * When less is ordered than was received, the amount ordered cannot be
+ * lowered at all, so the current amount is the lowest.
+ *
+ * @param {ExpectedImport} expectedImport - The expected import.
+ * @returns {number} The lowest amount ordered.
+ */
+export function getMinimumOrderedAmount(expectedImport) {
+  return Math.min(expectedImport.receivedAmount, expectedImport.orderedAmount);
+}
+
+/**
+ * Returns the expected import with a new amount ordered, kept from the lowest amount ordered up to MAX_ORDERED_AMOUNT.
  *
  * @param {ExpectedImport} expectedImport - The expected import.
  * @param {number} orderedAmount - The new amount ordered.
  * @returns {ExpectedImport} A copy with the new amount ordered.
  */
 export function withOrderedAmount(expectedImport, orderedAmount) {
-  const keptAmount = Math.min(MAX_ORDERED_AMOUNT, Math.max(expectedImport.receivedAmount, orderedAmount));
+  const keptAmount = Math.min(MAX_ORDERED_AMOUNT, Math.max(getMinimumOrderedAmount(expectedImport), orderedAmount));
   return { ...expectedImport, orderedAmount: keptAmount };
 }

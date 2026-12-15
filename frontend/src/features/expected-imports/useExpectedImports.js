@@ -10,7 +10,11 @@ import { ExpectedImportsContext } from "./ExpectedImportsContext.js";
  *
  * @typedef {object} ExpectedImportsState
  * @property {ReadonlyArray<import("./expectedImports.js").ExpectedImport>} expectedImports - The expected imports.
- * @property {function(string, number): void} setOrderedAmount - Sets the amount ordered of the expected import with the given code.
+ * @property {boolean} hasData - Whether a load has ended with data.
+ * @property {"loading" | "ready" | "failed"} status - State of the last load.
+ * @property {string | null} errorMessage - Why the last load failed.
+ * @property {function(): Promise<void>} reload - Loads the list from the server again.
+ * @property {function(import("./expectedImports.js").ExpectedImport, number): Promise<number>} setOrderedAmount - Orders more of the product and reloads; resolves to the new amount ordered.
  */
 
 /**

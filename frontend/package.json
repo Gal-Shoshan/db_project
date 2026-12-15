@@ -2,7 +2,7 @@
   "name": "db-project-frontend",
   "private": true,
   "version": "0.1.0",
-  "description": "React web application for db_project with home, sign-in and sign-up pages.",
+  "description": "React web application for db_project with home and sign-in pages.",
   "type": "module",
   "engines": {
     "node": "^22.22.0 || ^24.0.0 || >=26.0.0"
@@ -16,6 +16,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "flag-icons": "^7.8.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.1"

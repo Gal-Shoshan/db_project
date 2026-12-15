@@ -1,0 +1,13 @@
+node_modules
+coverage
+npm-debug.log*
+**/*.test.js
+eslint.config.js
+README.md
+.git
+.gitignore
+.dockerignore
+Dockerfile
+.env
+migrations
+src/testing
